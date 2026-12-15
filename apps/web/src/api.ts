@@ -198,7 +198,7 @@ export type Invite = { id: number; role: 'admin' | 'user'; note: string | null; 
 export type ActivityRow = { id: number; at: string; actor: string; tool: string; outcome: 'ok' | 'error' | 'denied'; detail: string | null };
 
 export type BankAlert = { id: number; accountId: number | null; accountName: string | null; date: string; description: string; amount: number; last4: string; status: 'new' | 'added' | 'dismissed' };
-export type PayslipDraft = { month: string | null; gross: number | null; net: number | null; deductions: { label: string; kind: 'tax' | 'pf' | 'professional_tax' | 'other'; amount: number }[]; notes: string[] };
+export type PayslipDraft = { month: string | null; employer: string | null; gross: number | null; net: number | null; deductions: { label: string; kind: 'tax' | 'pf' | 'professional_tax' | 'other'; amount: number }[]; notes: string[] };
 export type Payslip = { id: number; month: string; employer: string; gross: number; net: number; deductions: PayslipDraft['deductions'] };
 export type AdminOverview = {
   counts: { total: number; active: number; waiting: number; unconfirmed: number; disabled: number; administrators: number; twoFactor: number };

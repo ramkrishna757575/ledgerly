@@ -13,6 +13,7 @@ const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', '
 
 export type PayslipDraft = {
   month: string | null;
+  employer: string | null;
   gross: number | null;
   net: number | null;
   deductions: { label: string; kind: DeductionKind; amount: number }[];
@@ -20,7 +21,8 @@ export type PayslipDraft = {
   notes: string[];
 };
 
-const AMOUNT = String.raw`(?:INR|Rs\.?|₹)?\s*([\d,]+(?:\.\d{1,2})?)`;
+// A figure, not a long number such as a PF or bank account number printed beside a label.
+const AMOUNT = String.raw`(?:INR|Rs\.?|₹)?\s*(\d{1,3}(?:,\d{2,3})+(?:\.\d{1,2})?|\d{1,9}(?:\.\d{1,2})?)(?![\d,])`;
 const first = (text: string, pattern: RegExp) => {
   const hit = text.match(pattern);
   return hit?.[1] ? money(hit[1]) : null;
@@ -32,6 +34,19 @@ export function looksLikePayslip(text: string) {
 }
 
 export const PAYSLIP_HINT = 'This looks like a payslip, not a bank statement. Read it with Payslips, lower on the Import page.';
+
+const COMPANY = /\b(private limited|pvt\.?\s*ltd\.?|limited|ltd\.?|llp|llc|inc\.?|corporation|corp\.?|technologies|solutions|enterprises|industries)\b/i;
+const KEEP_UPPER = new Set(['LLP', 'LLC', 'IT', 'HR', 'USA', 'UK', 'AI']);
+
+// The employer is named at the top of a payslip, or after a label such as "Company".
+function employerOf(text: string): string | null {
+  const labelled = /(?:employer|company|organi[sz]ation)(?:\s+name)?\s*[:\-]\s*([^\n]{3,80})/i.exec(text)?.[1];
+  const head = text.split('\n').slice(0, 12).map((l) => l.trim()).find((l) => l && COMPANY.test(l) && !/pay\s?slip|salary\s+slip/i.test(l) && l.length <= 80);
+  const found = (labelled ?? head)?.replace(/\s{2,}.*$/, '').trim();
+  if (!found) return null;
+  // A name printed in capitals reads better as words.
+  return found === found.toUpperCase() ? found.toLowerCase().replace(/\b([a-z])([a-z]*)/g, (_m, a: string, b: string) => (KEEP_UPPER.has((a + b).toUpperCase()) ? (a + b).toUpperCase() : a.toUpperCase() + b)) : found;
+}
 
 // A payslip's layout is the employer's own, so this reads the common labels and returns a draft
 // that a person confirms. Nothing is added to the books from it until they do.
@@ -52,7 +67,8 @@ export function parsePayslipText(text: string): PayslipDraft {
   const deductions: PayslipDraft['deductions'] = [];
   const add = (label: string, kind: DeductionKind, pattern: RegExp) => {
     const amount = first(flat, pattern);
-    if (amount && amount > 0) deductions.push({ label, kind, amount });
+    // A deduction as large as the whole pay is a misread number, not a deduction.
+    if (amount && amount > 0 && (gross === null || amount < gross)) deductions.push({ label, kind, amount });
   };
   add('Income tax (TDS)', 'tax', new RegExp(String.raw`(?:income\s+tax|tax\s+deducted(?:\s+at\s+source)?|\bTDS\b)\D{0,40}?` + AMOUNT, 'i'));
   // The employee's share only: a line that names the employer is not taken out of pay.
@@ -68,7 +84,7 @@ export function parsePayslipText(text: string): PayslipDraft {
     const known = deductions.reduce((s, d) => s + d.amount, 0);
     if (gross - net > known) deductions.push({ label: 'Other deductions', kind: 'other', amount: gross - net - known });
   }
-  return { month, gross, net, deductions, notes };
+  return { month, employer: employerOf(flat), gross, net, deductions, notes };
 }
 
 const inputSchema = z.object({

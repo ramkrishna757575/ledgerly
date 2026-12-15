@@ -42,6 +42,45 @@ describe('a payslip given to the statement upload', () => {
   });
 });
 
+// A layout with the employer on top and an account number printed beside the PF label.
+const SLIP_WITH_IDS = `
+                    DEMO SYSTEMS PRIVATE LIMITED
+              1 Demo Road, Demo City
+                    Pay Slip For the Month of Nov-2026
+Employee Name       : A SHARMA                         Employee Code          :1
+PF A/c No           : ABCDE12345670000010001           Bank A/c No.           : 123456789012345
+Bank Name           : DEMO BANK                        UAN                    : 100000000001
+
+Earnings                   Actual Salary       Amount Rs.     Deductions                     Actual Salary     Amount Rs.
+BASIC SALARY                 100,000.00       100,000.00    PF                                   3,000.00          3,000.00
+HRA                           50,000.00        50,000.00    PROFESSIONAL TAX                        200.00           200.00
+SPECIAL ALLOWANCE             20,000.00        20,000.00    TDS                                  15,000.00         15,000.00
+Total Earnings               170,000.00       170,000.00    Total Deductions                     18,200.00         18,200.00
+Net Pay      : Rs. 151,800.00
+`;
+
+describe('reading a payslip with ids printed beside the labels', () => {
+  const draft = parsePayslipText(SLIP_WITH_IDS);
+
+  it('takes the deduction from its row, not the PF or bank account number', () => {
+    expect(draft.deductions.map((d) => [d.kind, d.amount])).toEqual([['tax', 1_500_000], ['pf', 300_000], ['professional_tax', 20_000]]);
+    expect(draft.gross! - draft.deductions.reduce((s, d) => s + d.amount, 0)).toBe(draft.net);
+    expect(draft.notes).toEqual([]);
+  });
+
+  it('names the employer from the top, in words rather than capitals', () => {
+    expect(draft.employer).toBe('Demo Systems Private Limited');
+    expect(parsePayslipText(SLIP).employer).toBe('Acme Technologies Pvt Ltd');
+    expect(parsePayslipText('Pay Slip\nCompany: Example Traders LLP\nNet Pay 10,000.00').employer).toBe('Example Traders LLP');
+    expect(parsePayslipText('Pay slip\nNet Pay 10,000.00').employer).toBeNull();
+  });
+
+  it('does not accept a number as large as the pay itself as a deduction', () => {
+    const odd = SLIP_WITH_IDS.replace('3,000.00          3,000.00', '99,999,999.00      99,999,999.00');
+    expect(parsePayslipText(odd).deductions.some((d) => d.kind === 'pf' && d.amount > 17_000_000)).toBe(false);
+  });
+});
+
 describe('reading a payslip', () => {
   it('finds the month, the gross, the net, and the deductions, and names what it found', () => {
     const draft = parsePayslipText(SLIP);

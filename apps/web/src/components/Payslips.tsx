@@ -28,6 +28,7 @@ export function Payslips() {
     onSuccess: (d) => {
       setNotes(d.notes);
       setMonth(d.month ?? '');
+      setEmployer(d.employer ?? '');
       setGross(rupees(d.gross));
       setLines(d.deductions.map((x) => ({ label: x.label, kind: x.kind, amount: rupees(x.amount) })));
       setShown(true);
