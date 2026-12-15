@@ -202,7 +202,7 @@ function AiSuggestions() {
 
   return (
     <section className="card flex flex-col gap-3 p-4">
-      <h2 className="font-medium">Suggest categories with AI</h2>
+      <h2 className="section-title">Suggest categories with AI</h2>
       <p className="text-sm text-muted">
         For payees that no rule or past choice covers, a model suggests a category. Each confident answer becomes a suggested rule that waits in the approval list on the Agents page, and nothing changes until you approve it. {where} What leaves is only the payee text with long numbers blanked, how often it appears, a rough amount and the names of your categories: never dates, accounts, balances or individual transactions.
       </p>
@@ -237,7 +237,7 @@ function AiProposals() {
   if (mine.length === 0) return null;
   return (
     <div className="flex flex-col gap-2 border-t border-line pt-3">
-      <h3 className="text-sm font-medium">Suggested by the model ({mine.length})</h3>
+      <h3 className="text-sm font-semibold">Suggested by the model ({mine.length})</h3>
       <ul className="divide-y divide-line text-sm">
         {mine.map((p) => (
           <li key={p.id} className="flex items-start gap-2 py-2">
@@ -268,7 +268,7 @@ function RuleHealth() {
   const LABEL = { unused: 'Matches nothing', shadowed: 'Already covered', conflict: 'Never applies' } as const;
   return (
     <section className="flex flex-col gap-3">
-      <h2 className="font-medium">Rules to tidy ({problems.length})</h2>
+      <h2 className="section-title">Rules to tidy ({problems.length})</h2>
       <ul className="card divide-y divide-line">
         {problems.map((p) => (
           <li key={`${p.ruleId}-${p.kind}`} className="flex flex-wrap items-center justify-between gap-3 p-4 text-sm">
@@ -312,7 +312,7 @@ function Suggestions() {
     <section className="flex flex-col gap-3">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="font-medium">Suggested rules</h2>
+          <h2 className="section-title">Suggested rules</h2>
           <p className="text-sm text-muted">Payees you have put in the same category several times. A rule does it for you from now on.</p>
         </div>
         {items.length > 1 && (
@@ -477,7 +477,7 @@ function PayeeSorting({ accounts }: { accounts: Account[] }) {
   return (
     <section className="flex flex-col gap-4">
       <div>
-        <h2 className="font-medium">Sort by payee</h2>
+        <h2 className="section-title">Sort by payee</h2>
         <p className="max-w-2xl text-sm text-muted">
           Ledgerly suggests a rule once you have put a payee in the same category 3 times. Until then, start here. Choosing a category files
           every uncategorised transaction from that payee and remembers it for future imports.

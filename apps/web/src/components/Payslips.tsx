@@ -57,7 +57,7 @@ export function Payslips() {
     <section className="card flex flex-col gap-3 p-4">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="font-medium">Payslips</h2>
+          <h2 className="section-title">Payslips</h2>
           <p className="mt-1 text-sm text-muted">Record your salary with its deductions split out, so your income is the full pay and tax and provident fund show up. The bank statement that shows the credit later takes the entry over, so the salary is not counted twice. The PDF is read for its numbers and not kept.</p>
         </div>
         {!open && <button className="button-quiet" onClick={() => { setSaved(''); setOpen(true); }}>Add a payslip</button>}

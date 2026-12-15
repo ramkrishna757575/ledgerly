@@ -18,7 +18,7 @@ export function ThemeToggle() {
   const [choice, setChoice] = useState<ThemeChoice>(getTheme);
 
   return (
-    <div role="group" aria-label="Theme" className="flex overflow-hidden rounded-md border border-line text-xs">
+    <div role="group" aria-label="Theme" className="flex gap-0.5 rounded-lg bg-surface-2 p-0.5 text-xs">
       {OPTIONS.map((option) => (
         <button
           key={option.id}
@@ -29,7 +29,7 @@ export function ThemeToggle() {
             setTheme(option.id);
             setChoice(option.id);
           }}
-          className={`flex flex-1 items-center justify-center gap-1.5 px-3 py-2 ${choice === option.id ? 'bg-surface font-medium text-ink' : 'text-muted hover:text-ink'}`}
+          className={`flex flex-1 items-center justify-center gap-1.5 rounded-md px-3 py-1.5 transition ${choice === option.id ? 'bg-surface font-medium text-ink shadow-sm' : 'text-muted hover:text-ink'}`}
         >
           {option.icon}
           <span className="sr-only">{option.label}</span>

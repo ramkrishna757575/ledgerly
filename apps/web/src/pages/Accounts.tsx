@@ -1,4 +1,5 @@
 import { formatAmount, parseAmount } from '@ledgerly/core/money';
+import { RowMenu } from '../components/RowMenu.tsx';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate, useSearch } from '@tanstack/react-router';
 import { useState, type FormEvent } from 'react';
@@ -216,42 +217,49 @@ function AccountRow({ account }: { account: Account }) {
   }
 
   return (
-    <li className="flex flex-col gap-3 p-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+    <li className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3">
       <div className="min-w-0">
-        <p className="truncate text-sm font-medium">{account.name}</p>
+        <p className="truncate text-sm font-medium">
+          {account.name}
+          {account.isArchived && <span className="badge ml-2 align-middle">Archived</span>}
+        </p>
         <p className="truncate text-sm text-muted">
           {[account.institution, account.numberLast4 && `•••• ${account.numberLast4}`].filter(Boolean).join(' ')}
         </p>
       </div>
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="mr-2 text-sm">
+      <div className="flex items-center gap-1">
+        <span className="mr-2 text-sm font-semibold">
           {formatAmount(owedLabel(account.type, account.balance)?.amount ?? account.balance, account.currency)}
-          {owedLabel(account.type, account.balance) && <span className="ml-1 text-xs text-muted">{owedLabel(account.type, account.balance)!.word}</span>}
+          {owedLabel(account.type, account.balance) && <span className="ml-1 text-xs font-normal text-muted">{owedLabel(account.type, account.balance)!.word}</span>}
         </span>
-        <button className="button-quiet" disabled={busy} onClick={() => setEditing(true)}>
+        <button className="button-ghost" disabled={busy} onClick={() => setEditing(true)}>
           Edit
         </button>
-        {account.isArchived ? (
-          <button className="button-quiet" disabled={busy} onClick={() => restore.mutate()}>
-            Restore
-          </button>
-        ) : (
+        <RowMenu label={`More for ${account.name}`}>
+          {account.isArchived ? (
+            <button className="menu-item" role="menuitem" disabled={busy} onClick={() => restore.mutate()}>
+              Restore
+            </button>
+          ) : (
+            <button
+              className="menu-item"
+              role="menuitem"
+              disabled={busy || account.balance !== 0}
+              title={account.balance !== 0 ? 'Settle the balance to zero before archiving' : 'Hide this account'}
+              onClick={() => archive.mutate()}
+            >
+              Archive{account.balance !== 0 ? ' (balance must be zero)' : ''}
+            </button>
+          )}
           <button
-            className="button-quiet"
-            disabled={busy || account.balance !== 0}
-            title={account.balance !== 0 ? 'Settle the balance to zero before archiving' : 'Hide this account'}
-            onClick={() => archive.mutate()}
+            className="menu-item text-danger"
+            role="menuitem"
+            disabled={busy}
+            onClick={() => window.confirm(`Delete "${account.name}"? This can't be undone.`) && remove.mutate()}
           >
-            Archive
+            Delete
           </button>
-        )}
-        <button
-          className="button-quiet"
-          disabled={busy}
-          onClick={() => window.confirm(`Delete "${account.name}"? This can't be undone.`) && remove.mutate()}
-        >
-          Delete
-        </button>
+        </RowMenu>
       </div>
       {error && <p className="text-sm text-danger sm:basis-full">{error}</p>}
     </li>
@@ -262,7 +270,7 @@ function Group({ title, items }: { title: string; items: Account[] }) {
   if (items.length === 0) return null;
   return (
     <section>
-      <h2 className="mb-3 font-medium">{title}</h2>
+      <h2 className="section-title mb-3">{title}</h2>
       <ul className="card divide-y divide-line">
         {items.map((account) => (
           <AccountRow key={account.id} account={account} />
@@ -292,7 +300,7 @@ export function AccountsPage() {
   return (
     <div className="flex flex-col gap-6">
       <header className="flex items-center justify-between gap-4">
-        <h1 className="text-2xl font-semibold">Accounts and cards</h1>
+        <h1 className="page-title">Accounts and cards</h1>
         {!adding && (
           <button className="button" onClick={() => setAdding(true)}>
             Add account or card

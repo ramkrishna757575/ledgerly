@@ -1,4 +1,5 @@
 import { formatAmount, parseAmount } from '@ledgerly/core/money';
+import { RowMenu } from '../components/RowMenu.tsx';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate, useSearch } from '@tanstack/react-router';
 import { Hint } from '../components/Hint.tsx';
@@ -249,7 +250,7 @@ export function TransactionsPage() {
   return (
     <div className="flex flex-col gap-6">
       <header className="flex items-center justify-between gap-4">
-        <h1 className="text-2xl font-semibold">Transactions</h1>
+        <h1 className="page-title">Transactions</h1>
         {!adding && canAdd && (
           <button className="button" onClick={() => setAdding(true)}>
             Add transaction
@@ -361,16 +362,19 @@ export function TransactionsPage() {
               transaction.postings.some(isCategory) &&
               transaction.postings.every((p) => isCategory(p) || p.accountType === 'asset' || p.accountType === 'liability');
             return (
-              <li key={transaction.id} className="flex flex-col gap-3 p-4 sm:flex-row sm:flex-wrap sm:items-center">
+              <li key={transaction.id} className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-medium">{transaction.description}</p>
+                  <p className="flex items-center gap-2 text-sm font-medium">
+                    <span className="truncate">{transaction.description}</span>
+                    {transaction.attachments > 0 && <span className="badge shrink-0" title="Receipts attached">{transaction.attachments} {transaction.attachments === 1 ? 'receipt' : 'receipts'}</span>}
+                  </p>
                   <p className="truncate text-sm text-muted">
                     {fmtDate(transaction.date)} · {editable && moneyPosting ? moneyPosting.accountName : route}
+                    {kind.note && (
+                      <span className="badge ml-2 align-middle" title={kind.note}>{kind.label}</span>
+                    )}
                   </p>
-                  <p className="text-xs text-muted" title={kind.note}>
-                    <span className="rounded-full border border-line px-2 py-0.5">{kind.label}</span>
-                    {kind.note && <span className="ml-2 hidden sm:inline">{kind.note}</span>}
-                  </p>
+                  {kind.note?.startsWith('Not spending') && <p className="mt-0.5 hidden text-xs text-muted sm:block">{kind.note}</p>}
                 </div>
                 {editable && categoryPosting && moneyPosting && accounts.data && (
                   <div className="sm:w-52">
@@ -384,28 +388,21 @@ export function TransactionsPage() {
                     />
                   </div>
                 )}
-                <div className="flex items-center justify-between gap-3">
-                  <span className="text-sm whitespace-nowrap">{formatAmount(shown)}</span>
-                  {splittable && (
-                    <button className="button-quiet" aria-expanded={splitFor === transaction.id} onClick={() => setSplitFor(splitFor === transaction.id ? null : transaction.id)}>
-                      Split
+                <div className="flex items-center justify-between gap-2 sm:justify-end">
+                  <span className={`min-w-24 text-right text-sm font-semibold whitespace-nowrap ${shown > 0 ? 'text-accent' : ''}`}>{formatAmount(shown)}</span>
+                  <RowMenu label={`More for ${transaction.description}`}>
+                    {splittable && (
+                      <button className="menu-item" role="menuitem" onClick={() => setSplitFor(splitFor === transaction.id ? null : transaction.id)}>
+                        Split between categories
+                      </button>
+                    )}
+                    <button className="menu-item" role="menuitem" onClick={() => setReceiptsFor(receiptsFor === transaction.id ? null : transaction.id)}>
+                      Receipts{transaction.attachments > 0 ? ` (${transaction.attachments})` : ''}
                     </button>
-                  )}
-                  <button
-                    className="button-quiet"
-                    aria-expanded={receiptsFor === transaction.id}
-                    onClick={() => setReceiptsFor(receiptsFor === transaction.id ? null : transaction.id)}
-                  >
-                    Receipts{transaction.attachments > 0 ? ` (${transaction.attachments})` : ''}
-                  </button>
-                  <button
-                    className="button-quiet"
-                    aria-label={`Delete ${transaction.description}`}
-                    disabled={remove.isPending}
-                    onClick={() => confirmDelete(transaction)}
-                  >
-                    Delete
-                  </button>
+                    <button className="menu-item text-danger" role="menuitem" disabled={remove.isPending} onClick={() => confirmDelete(transaction)}>
+                      Delete
+                    </button>
+                  </RowMenu>
                 </div>
                 {splitFor === transaction.id && accounts.data && (
                   <div className="sm:basis-full">

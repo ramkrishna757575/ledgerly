@@ -2,7 +2,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { api } from '../api.ts';
 
-// The first things to do in a new account, ticked off from what is already there.
+// The first things to do in a new account, ticked off from what is already there. It shows the one
+// next step, with a bar for how far along you are, and goes away when you hide it.
 export function GettingStarted() {
   const client = useQueryClient();
   const setup = useQuery({ queryKey: ['setup'], queryFn: api.setup });
@@ -10,40 +11,45 @@ export function GettingStarted() {
   if (!setup.data || setup.data.hidden) return null;
   const { steps } = setup.data;
   const done = steps.filter((step) => step.done).length;
+  const next = steps.find((step) => !step.done);
   return (
     <section className="card flex flex-col gap-3 p-4" aria-labelledby="start-heading">
-      <header className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 id="start-heading" className="font-medium">Getting started</h2>
-        <p className="text-sm text-muted">{done} of {steps.length} done · <Link to="/guide" className="underline">How it works</Link></p>
+      <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <div className="flex items-center gap-3">
+          <h2 id="start-heading" className="section-title">Getting started</h2>
+          <span className="badge-accent">{done} of {steps.length}</span>
+        </div>
+        <div className="flex items-center gap-3 text-sm">
+          <Link to="/guide" className="text-muted hover:text-ink">How it works</Link>
+          <button className="text-muted hover:text-ink" disabled={hide.isPending} onClick={() => hide.mutate()}>Hide</button>
+        </div>
       </header>
-      <ol className="flex flex-col gap-3">
-        {steps.map((step) => (
-          <li key={step.key} className="flex flex-wrap items-start justify-between gap-3">
-            <div className="flex min-w-0 gap-3">
-              <span
-                aria-hidden="true"
-                className={`mt-0.5 inline-flex size-5 shrink-0 items-center justify-center rounded-full border text-xs ${step.done ? 'border-accent bg-accent text-accent-ink' : 'border-line text-muted'}`}
-              >
-                {step.done ? '✓' : ''}
-              </span>
-              <div className="min-w-0">
-                <p className={`text-sm font-medium ${step.done ? 'text-muted line-through' : ''}`}>{step.title}</p>
-                {!step.done && <p className="mt-0.5 text-sm text-muted">{step.detail}</p>}
-              </div>
-            </div>
-            {!step.done && (
-              <Link to={step.to} className="button-quiet">
-                {step.label}
-              </Link>
-            )}
-          </li>
-        ))}
-      </ol>
-      <div>
-        <button className="text-xs text-muted underline" disabled={hide.isPending} onClick={() => hide.mutate()}>
-          Hide this
-        </button>
+      <div className="h-1.5 overflow-hidden rounded-full bg-surface-2" role="progressbar" aria-valuemin={0} aria-valuemax={steps.length} aria-valuenow={done}>
+        <div className="h-full rounded-full bg-accent transition-all" style={{ width: `${(done / steps.length) * 100}%` }} />
       </div>
+      {next ? (
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="min-w-0">
+            <p className="text-sm font-medium">Next: {next.title}</p>
+            <p className="text-sm text-muted">{next.detail}</p>
+          </div>
+          <Link to={next.to} className="button shrink-0">
+            {next.label}
+          </Link>
+        </div>
+      ) : (
+        <p className="text-sm text-muted">You are all set. Hide this whenever you like.</p>
+      )}
+      {done > 0 && (
+        <ul className="flex flex-wrap gap-1.5 text-xs text-muted">
+          {steps.filter((s) => s.done).map((s) => (
+            <li key={s.key} className="badge gap-1">
+              <span aria-hidden="true" className="text-accent">✓</span>
+              {s.title}
+            </li>
+          ))}
+        </ul>
+      )}
     </section>
   );
 }

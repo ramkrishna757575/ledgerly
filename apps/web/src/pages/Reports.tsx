@@ -172,7 +172,7 @@ export function ReportsPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="text-2xl font-semibold">Reports</h1>
+      <h1 className="page-title">Reports</h1>
 
       <div className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center gap-2">

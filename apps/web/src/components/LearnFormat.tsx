@@ -44,7 +44,7 @@ export function LearnedFormats() {
   if (learned.length === 0) return null;
   return (
     <section className="flex flex-col gap-2">
-      <h2 className="font-medium">Formats Ledgerly has learned</h2>
+      <h2 className="section-title">Formats Ledgerly has learned</h2>
       <ul className="card divide-y divide-line">
         {learned.map((l) => (
           <li key={l.id} className="flex items-center justify-between gap-3 p-3 text-sm">

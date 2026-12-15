@@ -17,7 +17,7 @@ export function Coverage() {
   return (
     <section className="card flex flex-col gap-3 p-4">
       <header>
-        <h2 className="font-medium">Statements imported, by month</h2>
+        <h2 className="section-title">Statements imported, by month</h2>
         <p className="mt-1 text-sm text-muted">
           A filled month is fully covered by statements you have imported. A dashed red one has none: import it, or your balances and reports for that month will be incomplete.
         </p>

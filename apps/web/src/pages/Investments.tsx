@@ -77,7 +77,7 @@ function Sips() {
   return (
     <section className="card flex flex-col gap-3 p-4">
       <header className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="font-medium">Monthly SIPs</h2>
+        <h2 className="section-title">Monthly SIPs</h2>
         <p className="text-sm text-muted">{formatAmount(sips.data!.monthlyTotal)} a month in total</p>
       </header>
       <ul className="divide-y divide-line text-sm">
@@ -191,7 +191,7 @@ function Review({ id, onClose }: { id: number; onClose: () => void }) {
     <section className="card flex flex-col">
       <header className="flex flex-wrap items-start justify-between gap-3 border-b border-line p-4">
         <div className="min-w-0">
-          <h2 className="truncate font-medium">{data.filename}</h2>
+          <h2 className="section-title truncate">{data.filename}</h2>
           <p className="text-sm text-muted">
             {data.label} · as on {fmtDate(data.asOf)}
           </p>
@@ -310,7 +310,7 @@ function Upload({ onStaged }: { onStaged: (id: number) => void }) {
       {demo ? (
         <>
           <div>
-            <h2 className="font-medium">Try an import</h2>
+            <h2 className="section-title">Try an import</h2>
             <p className="mt-1 text-sm text-muted">Uploads are off in demo mode. These made-up statements show how it works.</p>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -330,7 +330,7 @@ function Upload({ onStaged }: { onStaged: (id: number) => void }) {
           }}
         >
           <div>
-            <h2 className="font-medium">Add a statement</h2>
+            <h2 className="section-title">Add a statement</h2>
             <p className="mt-1 max-w-2xl text-sm text-muted">
               A consolidated account statement (CAS) from CDSL, or a Scripbox portfolio report, as a PDF, or a CSV holdings export from a broker or app (names, units and value; stocks work too). It is read on this machine. A
               newer statement replaces the values from an older one, and importing both gives you the cost and return from Scripbox
@@ -401,7 +401,7 @@ export function InvestmentsPage() {
     <div className="flex flex-col gap-6">
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold">Investments</h1>
+          <h1 className="page-title">Investments</h1>
           {data?.summary.asOf && <p className="mt-1 text-sm text-muted">Mutual funds, as on {fmtDate(data.summary.asOf)}</p>}
         </div>
         {!empty && !auth.data?.demo && (
@@ -454,7 +454,7 @@ export function InvestmentsPage() {
 
       {(imports.data ?? []).length > 0 && (
         <section>
-          <h2 className="mb-3 font-medium">Imports</h2>
+          <h2 className="section-title mb-3">Imports</h2>
           <ul className="card divide-y divide-line">
             {imports.data?.map((item) => (
               <li key={item.id} className="flex items-center justify-between gap-4 p-4">

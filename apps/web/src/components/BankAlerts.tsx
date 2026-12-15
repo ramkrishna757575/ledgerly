@@ -21,7 +21,7 @@ export function BankAlerts() {
     <section className="card flex flex-col gap-3 p-4">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="font-medium">Alerts from your bank</h2>
+          <h2 className="section-title">Alerts from your bank</h2>
           <p className="mt-1 text-sm text-muted">
             "You spent..." and "was debited" emails, read as they arrive. Add one to your books now, and the statement later takes it over instead of adding it a second time. These are read from the email's wording, so check them.
           </p>

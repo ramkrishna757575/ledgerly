@@ -62,7 +62,7 @@ export function QuickAddPage() {
 
   return (
     <form className="mx-auto flex w-full max-w-sm flex-col gap-4" onSubmit={submit}>
-      <h1 className="text-2xl font-semibold">Quick add</h1>
+      <h1 className="page-title">Quick add</h1>
       <div className="grid grid-cols-2 gap-2" role="group" aria-label="Kind">
         {(['expense', 'income'] as const).map((k) => (
           <button key={k} type="button" aria-pressed={kind === k} className={kind === k ? 'button' : 'button-quiet'} onClick={() => { setKind(k); setCategoryId(0); }}>

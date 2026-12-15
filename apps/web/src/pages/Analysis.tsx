@@ -17,7 +17,7 @@ function BalanceCheck({ state }: { state: AnalysisState }) {
   if (state.balanceChecks.length === 0) return null;
   return (
     <section className="card flex flex-col gap-3 border-danger p-4">
-      <h2 className="font-medium">Your books disagree with the bank</h2>
+      <h2 className="section-title">Your books disagree with the bank</h2>
       <p className="text-sm text-muted">
         Everything below depends on the balances. These accounts do not match their latest statement, usually because they held money before your first imported statement.
       </p>
@@ -53,7 +53,7 @@ function Surplus({ state }: { state: AnalysisState }) {
   return (
     <section className="card flex flex-col gap-4 p-4">
       <header className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="font-medium">Idle cash</h2>
+        <h2 className="section-title">Idle cash</h2>
         <label className="flex items-center gap-2 text-sm text-muted">
           Keep
           <select className="field" aria-label="Months of spending to keep" value={state.bufferMonths} disabled={save.isPending} onChange={(e) => save.mutate(Number(e.target.value))}>
@@ -108,7 +108,7 @@ function Portfolio({ state }: { state: AnalysisState }) {
   if (!review.hasPortfolio) {
     return (
       <section className="card p-4">
-        <h2 className="font-medium">Portfolio</h2>
+        <h2 className="section-title">Portfolio</h2>
         <p className="mt-2 text-sm text-muted">No investments yet. Import a statement on the Investments page, or add deposits and other holdings on Other assets, to review your allocation here.</p>
       </section>
     );
@@ -125,7 +125,7 @@ function Portfolio({ state }: { state: AnalysisState }) {
   return (
     <section className="card flex flex-col gap-4 p-4">
       <header className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="font-medium">Investments, {rupees(review.totalValue)}</h2>
+        <h2 className="section-title">Investments, {rupees(review.totalValue)}</h2>
         {!editing && (
           <button className="button-quiet" onClick={() => { setDraft(Object.fromEntries(Object.entries(target ?? {}).map(([k, v]) => [k, String(v)]))); setEditing(true); }}>
             {target ? 'Change target' : 'Set a target'}
@@ -194,7 +194,7 @@ function Market({ state }: { state: AnalysisState }) {
   return (
     <section className="card flex flex-col gap-3 p-4">
       <header className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="font-medium">Market context</h2>
+        <h2 className="section-title">Market context</h2>
         <button className="button" disabled={fetchIt.isPending} onClick={() => fetchIt.mutate()}>{fetchIt.isPending ? 'Fetching…' : market ? 'Refresh' : 'Fetch market data'}</button>
       </header>
       <p className="text-sm text-muted">
@@ -259,19 +259,19 @@ function Result({ run }: { run: AnalysisRun }) {
           <p>{result.summary}</p>
           {result.priorities.length > 0 && (
             <div>
-              <h3 className="font-medium">What to do first</h3>
+              <h3 className="text-sm font-semibold">What to do first</h3>
               <div className="mt-2"><Priorities items={result.priorities} /></div>
             </div>
           )}
           {result.changes.length > 0 && (
             <div>
-              <h3 className="font-medium">What changed</h3>
+              <h3 className="text-sm font-semibold">What changed</h3>
               <ul className="list-disc space-y-1 pl-5 text-sm">{result.changes.map((c, i) => <li key={i}>{c}</li>)}</ul>
             </div>
           )}
           {result.surplus.assessment && (
             <div>
-              <h3 className="font-medium">Idle cash</h3>
+              <h3 className="text-sm font-semibold">Idle cash</h3>
               <p className="text-sm">{result.surplus.assessment}</p>
               <ul className="mt-2 grid gap-2 sm:grid-cols-2">
                 {result.surplus.options.map((option, i) => (
@@ -286,7 +286,7 @@ function Result({ run }: { run: AnalysisRun }) {
           )}
           {(result.portfolio.observations.length > 0 || result.portfolio.questionsToConsider.length > 0) && (
             <div>
-              <h3 className="font-medium">Portfolio</h3>
+              <h3 className="text-sm font-semibold">Portfolio</h3>
               <ul className="list-disc space-y-1 pl-5 text-sm">
                 {result.portfolio.observations.map((o, i) => <li key={i}>{o}</li>)}
               </ul>
@@ -328,7 +328,7 @@ function AiReview({ state }: { state: AnalysisState }) {
 
   return (
     <section className="card flex flex-col gap-4 p-4">
-      <h2 className="font-medium">AI review</h2>
+      <h2 className="section-title">AI review</h2>
 
       {!ai.configured ? (
         <div className="text-sm text-muted">
@@ -375,7 +375,7 @@ AI_BASE_URL=http://localhost:11434/v1`}</pre>
 
       {history.length > 0 && (
         <div>
-          <h3 className="text-sm font-medium">Earlier reviews</h3>
+          <h3 className="text-sm font-semibold">Earlier reviews</h3>
           <ul className="mt-2 divide-y divide-line text-sm">
             {history.map((item) => (
               <li key={item.id}>

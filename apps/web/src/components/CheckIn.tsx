@@ -28,7 +28,7 @@ export function CheckIn() {
   return (
     <section className="card flex flex-col gap-3 p-4">
       <header className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="font-medium">Your money check-in</h2>
+        <h2 className="section-title">Your money check-in</h2>
         <div className="flex items-center gap-2">
           <Link to="/analysis" className="button-quiet">Full review</Link>
           <button className="button" disabled={run.isPending} onClick={() => run.mutate()}>{run.isPending ? 'Thinking…' : latest.data ? 'Refresh' : 'Get my check-in'}</button>

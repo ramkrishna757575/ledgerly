@@ -31,7 +31,7 @@ function LoanForm({ onAdd, busy, error }: { onAdd: (input: unknown) => void; bus
   }
   return (
     <form className="card flex flex-col gap-3 p-4" onSubmit={submit}>
-      <h2 className="font-medium">Add a loan</h2>
+      <h2 className="section-title">Add a loan</h2>
       <div className="flex flex-wrap items-end gap-3">
         <label className="label">Name<input className="field" value={f.name} placeholder="Home loan" onChange={(e) => set('name', e.target.value)} /></label>
         <label className="label">Amount borrowed (₹)<input className="field w-36" inputMode="decimal" value={f.principal} onChange={(e) => set('principal', e.target.value)} /></label>
@@ -66,7 +66,7 @@ function PolicyForm({ onAdd, busy, error }: { onAdd: (input: unknown) => void; b
   }
   return (
     <form className="card flex flex-col gap-3 p-4" onSubmit={submit}>
-      <h2 className="font-medium">Add an insurance policy</h2>
+      <h2 className="section-title">Add an insurance policy</h2>
       <div className="flex flex-wrap items-end gap-3">
         <label className="label">Name<input className="field" value={f.name} placeholder="Term plan" onChange={(e) => set('name', e.target.value)} /></label>
         <label className="label">Kind<select className="field" value={f.kind} onChange={(e) => set('kind', e.target.value)}>{KINDS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label>
@@ -94,10 +94,10 @@ export function LoansPage() {
 
   return (
     <div className="flex flex-col gap-8">
-      <h1 className="text-2xl font-semibold">Loans and insurance</h1>
+      <h1 className="page-title">Loans and insurance</h1>
 
       <section className="flex flex-col gap-3">
-        <h2 className="font-medium">Loans</h2>
+        <h2 className="section-title">Loans</h2>
         {loans.isSuccess && loans.data.length === 0 && <p className="card p-6 text-sm text-muted">No loans yet. Add one to see its schedule, what is left, and what paying some off early would save. Instalments are counted in the forecast.</p>}
         <ul className="flex flex-col gap-3">
           {loans.data?.map((l) => (
@@ -128,7 +128,7 @@ export function LoansPage() {
       </section>
 
       <section className="flex flex-col gap-3">
-        <h2 className="font-medium">Insurance</h2>
+        <h2 className="section-title">Insurance</h2>
         {policies.isSuccess && policies.data.length === 0 && <p className="card p-6 text-sm text-muted">No policies yet. Add them to be reminded before a premium is due, and to count them in the forecast.</p>}
         {policies.data && policies.data.length > 0 && (
           <>

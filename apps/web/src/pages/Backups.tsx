@@ -21,7 +21,7 @@ function SafetyChecks() {
   );
   return (
     <section className="card flex flex-col gap-3 p-4">
-      <h2 className="font-medium">Are my backups safe?</h2>
+      <h2 className="section-title">Are my backups safe?</h2>
       {line('Restore check', s.verified, 'Not checked yet. After each daily backup the newest is opened in a scratch copy to make sure it could really be restored.')}
       {s.configured ? line(`Copy kept somewhere else (${s.where.join(' and ')})`, s.last, 'No copy made yet. It happens after each daily backup.') : (
         <p className="text-sm text-muted">
@@ -52,7 +52,7 @@ function Backups() {
   return (
     <section className="flex flex-col gap-3">
       <header className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="font-medium">Backups</h2>
+        <h2 className="section-title">Backups</h2>
         {enabled && (
           <button className="button" disabled={create.isPending} onClick={() => create.mutate()}>
             {create.isPending ? 'Backing up…' : 'Back up now'}
@@ -111,7 +111,7 @@ function Export() {
   const params = new URLSearchParams({ ...(from && { from }), ...(to && { to }) }).toString();
   return (
     <section className="flex flex-col gap-3">
-      <h2 className="font-medium">Export transactions</h2>
+      <h2 className="section-title">Export transactions</h2>
       <p className="text-sm text-muted">
         A CSV for a spreadsheet or your accountant. Each ledger line gets a row, so a transfer shows both of its sides and amounts add up.
         Leave the dates empty for everything.
@@ -147,7 +147,7 @@ function StartOver() {
   });
   return (
     <section className="flex flex-col gap-3">
-      <h2 className="text-lg font-medium">Start over</h2>
+      <h2 className="section-title">Start over</h2>
       <p className="text-sm text-muted">
         Deletes every account, transaction, import, rule, budget, investment, receipt and statement, and brings back the starter categories. Your login, agent tokens and settings (AI key, mailbox, folder) stay. Download a backup or an export first: this cannot be undone.
       </p>

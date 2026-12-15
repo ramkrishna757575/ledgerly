@@ -113,7 +113,7 @@ function AddBudget({ taken, prefill, onAdd, busy }: { taken: Set<number>; prefil
 
   return (
     <form className="card flex flex-col gap-3 p-4" onSubmit={submit}>
-      <h2 className="font-medium">Add a budget</h2>
+      <h2 className="section-title">Add a budget</h2>
       <div className="flex flex-wrap items-end gap-3">
         <label className="label">
           Category
@@ -161,7 +161,7 @@ export function BudgetsPage() {
   return (
     <div className="flex flex-col gap-6">
       <header className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold">Budgets</h1>
+        <h1 className="page-title">Budgets</h1>
         <div className="flex items-center gap-2">
           <button className="button-quiet" aria-label="Previous month" onClick={() => setMonth(shift(month, -1))}>←</button>
           <span className="min-w-36 text-center text-sm font-medium">{monthLabel(month)}</span>
@@ -201,7 +201,7 @@ export function BudgetsPage() {
       {picks.length > 0 && (
         <section className="flex flex-col gap-3">
           <header className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="font-medium">Suggested from your last three months</h2>
+            <h2 className="section-title">Suggested from your last three months</h2>
             {picks.length > 1 && <button className="button" disabled={busy} onClick={() => useAll.mutate()}>Add all</button>}
           </header>
           <ul className="card divide-y divide-line">
@@ -217,7 +217,7 @@ export function BudgetsPage() {
 
       {data && data.unbudgeted.length > 0 && (
         <section className="flex flex-col gap-3">
-          <h2 className="font-medium">Spending without a budget in {monthLabel(month)}</h2>
+          <h2 className="section-title">Spending without a budget in {monthLabel(month)}</h2>
           <ul className="card divide-y divide-line">
             {data.unbudgeted.map((u) => (
               <li key={u.categoryId} className="flex flex-wrap items-center justify-between gap-3 p-4">

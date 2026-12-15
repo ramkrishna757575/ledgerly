@@ -24,7 +24,7 @@ export function TaxPage() {
   return (
     <div className="flex flex-col gap-6">
       <header className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold">Tax</h1>
+        <h1 className="page-title">Tax</h1>
         <label className="flex items-center gap-2 text-sm text-muted">
           Financial year
           <select className="field" value={fy} onChange={(e) => setFy(e.target.value)}>
@@ -43,7 +43,7 @@ export function TaxPage() {
       {t && (
         <>
           <section className="card flex flex-col gap-4 p-4">
-            <h2 className="font-medium">Mutual fund gains sold in {t.fy}</h2>
+            <h2 className="section-title">Mutual fund gains sold in {t.fy}</h2>
             {t.gains.sales.length === 0 && t.gains.unmatchedProceeds === 0 ? (
               <p className="text-sm text-muted">No sales found in your imported statements for this year.</p>
             ) : (
@@ -98,7 +98,7 @@ export function TaxPage() {
 
           {t.fdInterest.items.length > 0 && (
             <section className="card flex flex-col gap-3 p-4">
-              <h2 className="font-medium">Fixed deposit interest, {t.fy}</h2>
+              <h2 className="section-title">Fixed deposit interest, {t.fy}</h2>
               <ul className="divide-y divide-line text-sm">
                 {t.fdInterest.items.map((i) => (
                   <li key={i.name} className="flex flex-wrap justify-between gap-2 py-2">
@@ -116,7 +116,7 @@ export function TaxPage() {
           )}
 
           <section className="card flex flex-col gap-4 p-4">
-            <h2 className="font-medium">Deductions used, {t.fy}</h2>
+            <h2 className="section-title">Deductions used, {t.fy}</h2>
             <p className="text-sm text-muted">Only the old tax regime allows these. Tell Ledgerly which of your spending categories belong to which section, below.</p>
             <ul className="flex flex-col gap-3">
               {t.deductions.map((d) => (
@@ -137,7 +137,7 @@ export function TaxPage() {
           </section>
 
           <section className="card flex flex-col gap-3 p-4">
-            <h2 className="font-medium">Which category counts toward which section</h2>
+            <h2 className="section-title">Which category counts toward which section</h2>
             <ul className="grid gap-x-8 gap-y-2 lg:grid-cols-2">
               {t.categories.map((c) => (
                 <li key={c.id} className="flex items-center justify-between gap-3 border-b border-line py-2 text-sm">

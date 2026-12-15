@@ -8,7 +8,7 @@ import {
   RouterProvider,
   useRouterState,
 } from '@tanstack/react-router';
-import { StrictMode, useRef, useState } from 'react';
+import { StrictMode, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { activeLedger, api, ApiError, chooseLedger } from './api.ts';
 import { ThemeToggle } from './components/ThemeToggle.tsx';
@@ -157,67 +157,57 @@ function PendingBadge() {
   ) : null;
 }
 
-// Only the section you are in stays open. Pointing at another one opens it after a moment,
-// and they close again when the pointer leaves the menu. A tap on a title opens or closes it
-// too, for screens with no pointer.
-function NavGroups() {
+// The menu. Today to Wealth stay open; Setup is kept folded until you go there or open it.
+function NavGroups({ onNavigate }: { onNavigate?: () => void }) {
   const path = useRouterState({ select: (state) => state.location.pathname });
   const auth = useQuery({ queryKey: ['auth'], queryFn: api.authStatus });
-  const [peeking, setPeeking] = useState<string[]>([]);
-  const wait = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const open = (title: string, delay: number) => {
-    clearTimeout(wait.current);
-    wait.current = setTimeout(() => setPeeking((now) => (now.includes(title) ? now : [...now, title])), delay);
-  };
-  const leave = () => {
-    clearTimeout(wait.current);
-    wait.current = setTimeout(() => setPeeking([]), 300);
-  };
-  const toggle = (title: string) => {
-    clearTimeout(wait.current);
-    setPeeking((now) => (now.includes(title) ? now.filter((t) => t !== title) : [...now, title]));
-  };
+  const [opened, setOpened] = useState<string[]>([]);
+  const toggle = (title: string) => setOpened((now) => (now.includes(title) ? now.filter((t) => t !== title) : [...now, title]));
   return (
-    <div className="contents md:flex md:flex-col" onMouseLeave={leave} onMouseEnter={() => clearTimeout(wait.current)}>
+    <nav aria-label="Main" className="flex flex-col gap-4">
       {NAV_GROUPS.map((raw) => {
         // Items for administrators only are left out for everyone else.
         const group = { ...raw, items: raw.items.filter((item) => (!item.admin || (auth.data?.multiUser && auth.data.isAdmin)) && !(item.ownerOnly && auth.data?.viewing)) };
+        if (group.items.length === 0) return null;
         const here = group.items.some((item) => item.to === path || item.also?.includes(path));
-        const shown = here || group.pinned || peeking.includes(group.title);
+        const shown = here || group.pinned || opened.includes(group.title);
+        const foldable = !group.pinned && !here;
         return (
-          <div key={group.title} className="contents md:mt-2 md:flex md:flex-col md:gap-0.5" onMouseEnter={() => !shown && open(group.title, 150)} onFocus={() => open(group.title, 0)}>
-            <button
-              type="button"
-              aria-expanded={shown}
-              disabled={here || group.pinned}
-              onClick={() => toggle(group.title)}
-              className="hidden items-center justify-between rounded-md px-3 py-1 text-[11px] font-medium tracking-wider text-muted uppercase hover:text-ink md:flex"
-            >
-              <span>
-                {group.title}
-                {!shown && group.title === 'Setup' && <PendingBadge />}
-              </span>
-              <svg viewBox="0 0 24 24" aria-hidden="true" className={`size-3.5 transition-transform ${shown ? '' : '-rotate-90'} ${here ? 'opacity-30' : ''}`} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M6 9l6 6 6-6" />
-              </svg>
-            </button>
-            {group.items.map((item) => (
-              <Link
-                key={item.to}
-                to={item.to}
-                className={`flex items-center gap-2.5 rounded-md px-3 py-1.5 text-sm whitespace-nowrap text-muted hover:bg-surface/60 hover:text-ink ${shown ? '' : 'md:hidden'} ${item.also?.includes(path) ? 'bg-surface font-medium text-ink!' : ''}`}
-                activeOptions={{ exact: true }}
-                activeProps={{ className: 'bg-surface font-medium text-ink!' }}
-              >
-                <NavIcon name={item.icon} />
-                {item.label}
-                {item.to === '/alerts' && <PendingBadge />}
-              </Link>
-            ))}
+          <div key={group.title} className="flex flex-col gap-0.5">
+            {foldable ? (
+              <button type="button" aria-expanded={shown} onClick={() => toggle(group.title)} className="eyebrow flex items-center justify-between rounded-md px-3 py-1 hover:text-ink">
+                <span>
+                  {group.title}
+                  {!shown && group.title === 'Setup' && <PendingBadge />}
+                </span>
+                <svg viewBox="0 0 24 24" aria-hidden="true" className={`size-3.5 transition-transform ${shown ? '' : '-rotate-90'}`} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M6 9l6 6 6-6" />
+                </svg>
+              </button>
+            ) : (
+              <p className="eyebrow px-3 py-1">{group.title}</p>
+            )}
+            {shown &&
+              group.items.map((item) => {
+                const current = item.to === path || item.also?.includes(path);
+                return (
+                  <Link
+                    key={item.to}
+                    to={item.to}
+                    onClick={onNavigate}
+                    aria-current={current ? 'page' : undefined}
+                    className={`flex items-center gap-2.5 rounded-lg px-3 py-1.5 text-sm whitespace-nowrap transition-colors ${current ? 'bg-accent-soft font-medium text-accent' : 'text-muted hover:bg-surface-2 hover:text-ink'}`}
+                  >
+                    <NavIcon name={item.icon} />
+                    {item.label}
+                    {item.to === '/alerts' && <PendingBadge />}
+                  </Link>
+                );
+              })}
           </div>
         );
       })}
-    </div>
+    </nav>
   );
 }
 
@@ -268,38 +258,86 @@ function Shell() {
     await client.invalidateQueries();
   }
 
+  return <Frame auth={auth.data} logout={logout} resetDemo={resetDemo} />;
+}
+
+function Logo() {
   return (
-    <div className="flex min-h-screen flex-col md:flex-row">
-      {/* On a wide screen the menu stays in view while the page scrolls, with the theme at its foot. */}
-      <aside className="flex items-center gap-1 overflow-x-auto [scrollbar-width:none] border-b border-line p-3 md:sticky md:top-0 md:h-screen md:w-56 md:shrink-0 md:flex-col md:items-stretch md:overflow-x-visible md:overflow-y-auto md:border-r md:border-b-0 md:p-4">
-        <p className="mr-3 font-semibold md:mr-0 md:mb-2 md:px-3 md:text-base">Ledgerly</p>
-        <NavGroups />
-        <div className="ml-auto flex shrink-0 items-center gap-2 md:sticky md:bottom-0 md:mt-auto md:ml-0 md:flex-col md:items-stretch md:bg-page md:py-2">
-          <LedgerSwitcher viewing={auth.data.viewing} />
+    <span className="flex items-center gap-2.5">
+      <span aria-hidden="true" className="flex size-7 items-center justify-center rounded-lg bg-accent text-accent-ink">
+        <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M4 18l5-6 4 3 7-9" />
+        </svg>
+      </span>
+      <span className="text-[1.05rem] font-semibold tracking-tight">Ledgerly</span>
+    </span>
+  );
+}
+
+type AuthData = NonNullable<ReturnType<typeof useQuery<Awaited<ReturnType<typeof api.authStatus>>>>['data']>;
+
+// The page around everything: the menu on the left (a slide-in drawer on a phone) and the content beside it.
+function Frame({ auth, logout, resetDemo }: { auth: AuthData; logout: () => void; resetDemo: () => void }) {
+  const [menu, setMenu] = useState(false);
+  const path = useRouterState({ select: (state) => state.location.pathname });
+  useEffect(() => setMenu(false), [path]);
+  const close = () => setMenu(false);
+  const note = 'rounded-lg border border-line bg-surface px-4 py-2.5 text-sm text-muted';
+
+  return (
+    <div className="min-h-screen md:flex">
+      <header className="sticky top-0 z-30 flex items-center justify-between border-b border-line bg-page/90 px-4 py-3 backdrop-blur md:hidden">
+        <Logo />
+        <button type="button" aria-label={menu ? 'Close menu' : 'Open menu'} aria-expanded={menu} onClick={() => setMenu(!menu)} className="button-quiet px-2.5">
+          <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+            <path d={menu ? 'M6 6l12 12M18 6L6 18' : 'M4 7h16M4 12h16M4 17h16'} />
+          </svg>
+        </button>
+      </header>
+      {menu && <div className="fixed inset-0 z-30 bg-black/40 md:hidden" onClick={close} aria-hidden="true" />}
+      <aside
+        className={`fixed inset-y-0 left-0 z-40 flex w-72 flex-col overflow-hidden border-r border-line bg-page transition-transform md:sticky md:top-0 md:h-screen md:w-60 md:shrink-0 md:translate-x-0 ${menu ? 'translate-x-0' : '-translate-x-full'}`}
+      >
+        <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4">
+          <div className="hidden px-3 pt-1 pb-2 md:block">
+            <Logo />
+          </div>
+          <NavGroups onNavigate={close} />
+        </div>
+        <div className="flex flex-col gap-3 border-t border-line p-4">
+          <LedgerSwitcher viewing={auth.viewing} />
           <ThemeToggle />
-          {auth.data.username && <p className="px-3 text-xs text-muted">Signed in as {auth.data.username}</p>}
-          {auth.data.authRequired && (
-            <button onClick={logout} className="px-3 py-2 text-left text-sm text-muted hover:text-ink">
+          {auth.username && (
+            <div className="flex items-center gap-2.5 px-1">
+              <span aria-hidden="true" className="flex size-7 shrink-0 items-center justify-center rounded-full bg-surface-2 text-xs font-semibold uppercase">{auth.username.slice(0, 1)}</span>
+              <span className="min-w-0 flex-1 truncate text-sm">{auth.username}</span>
+              {auth.authRequired && (
+                <button onClick={logout} className="button-ghost" title="Log out">
+                  Log out
+                </button>
+              )}
+            </div>
+          )}
+          {!auth.username && auth.authRequired && (
+            <button onClick={logout} className="button-ghost self-start">
               Log out
             </button>
           )}
         </div>
       </aside>
-      <main className="min-w-0 flex-1 p-4 md:p-8">
-        <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-6">
-          {auth.data.viewing && (
-            <div className="rounded-md border border-line px-4 py-2 text-sm text-muted">
-              You are looking at <strong className="text-ink">{auth.data.viewing.username}'s books</strong> as {auth.data.viewing.role === 'editor' ? 'an editor: you can add and change things, but not their settings, keys or backups' : 'a viewer: you can look at everything but not change it'}.{' '}
+      <main className="min-w-0 flex-1 px-4 py-6 md:px-10 md:py-9">
+        <div className="mx-auto flex w-full max-w-6xl flex-col gap-7">
+          {auth.viewing && (
+            <div className={note}>
+              You are looking at <strong className="text-ink">{auth.viewing.username}'s books</strong> as {auth.viewing.role === 'editor' ? 'an editor: you can add and change things, but not their settings, keys or backups' : 'a viewer: you can look at everything but not change it'}.{' '}
               <button className="underline" onClick={() => chooseLedger(null)}>Back to my books</button>
             </div>
           )}
-          {auth.data.role === 'viewer' && (
-            <div className="rounded-md border border-line px-4 py-2 text-sm text-muted">You are signed in with a read-only login. You can look at everything but not change it.</div>
-          )}
-          {auth.data.demo && (
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-md bg-accent px-4 py-2 text-sm text-accent-ink">
+          {auth.role === 'viewer' && <div className={note}>You are signed in with a read-only login. You can look at everything but not change it.</div>}
+          {auth.demo && (
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg bg-accent-soft px-4 py-2.5 text-sm text-accent">
               <span>Demo mode: everything here is made-up sample data.</span>
-              <button onClick={resetDemo} className="underline">
+              <button onClick={resetDemo} className="font-medium underline">
                 Reset demo data
               </button>
             </div>

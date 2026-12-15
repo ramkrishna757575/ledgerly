@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 function Scenario({ title, children, result }: { title: string; children: ReactNode; result: string[] }) {
   return (
     <section className="card flex flex-col gap-3 p-4">
-      <h2 className="font-medium">{title}</h2>
+      <h2 className="section-title">{title}</h2>
       <div className="flex flex-col gap-2 text-sm text-muted">{children}</div>
       <ul className="flex flex-col gap-1 border-t border-line pt-3 text-sm">
         {result.map((line) => (
@@ -35,7 +35,7 @@ export function GuidePage() {
   return (
     <div className="flex max-w-3xl flex-col gap-6">
       <header className="flex flex-col gap-2">
-        <h1 className="text-2xl font-semibold">How your money shows up here</h1>
+        <h1 className="page-title">How your money shows up here</h1>
         <p className="text-sm text-muted">
           What Ledgerly shows for the everyday things you do, and why. The amounts are examples.
         </p>
@@ -101,7 +101,7 @@ export function GuidePage() {
       </Scenario>
 
       <section className="card flex flex-col gap-3 p-4">
-        <h2 className="font-medium">A good way to start</h2>
+        <h2 className="section-title">A good way to start</h2>
         <ol className="flex list-decimal flex-col gap-1 pl-5 text-sm text-muted">
           <li>Add your accounts and credit cards on <Link to="/accounts" className="text-accent underline">Accounts and cards</Link>, with today's balance (or the amount owed).</li>
           <li>Import your last few statements on <Link to="/import" className="text-accent underline">Import</Link>. You review them before anything is added, and you can undo an import.</li>
@@ -111,7 +111,7 @@ export function GuidePage() {
       </section>
 
       <section className="card flex flex-col gap-3 p-4">
-        <h2 className="font-medium">Words you will see</h2>
+        <h2 className="section-title">Words you will see</h2>
         <dl className="flex flex-col gap-3 text-sm">
           {TERMS.map(([term, meaning]) => (
             <div key={term}>

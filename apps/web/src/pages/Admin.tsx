@@ -35,7 +35,7 @@ function Legal() {
   const { templates } = legal.data;
   return (
     <section className="card flex flex-col gap-3 p-4">
-      <h2 className="font-medium">Terms and privacy pages</h2>
+      <h2 className="section-title">Terms and privacy pages</h2>
       <p className="text-sm text-muted">
         People put their financial records here, so say what you do with them. The templates describe what Ledgerly does, but they are a starting point: read them, fill in the [PLACEHOLDERS], and have them checked for where you live. When switched on, they are shown at <code>/terms</code> and <code>/privacy</code> and people must agree to them to sign up.
       </p>
@@ -88,7 +88,7 @@ export function AdminPage() {
           </p>
 
           <section className="card flex flex-col gap-3 p-4">
-            <h2 className="font-medium">Sign-ups, last 14 days</h2>
+            <h2 className="section-title">Sign-ups, last 14 days</h2>
             <div className="flex h-20 items-end gap-1" role="img" aria-label={`Sign-ups per day: ${o.signups.map((s) => s.count).join(', ')}`}>
               {o.signups.map((s) => (
                 <div key={s.date} className="flex flex-1 flex-col justify-end" title={`${s.date}: ${s.count}`}>
@@ -99,7 +99,7 @@ export function AdminPage() {
           </section>
 
           <section className="card flex flex-col gap-3 p-4">
-            <h2 className="font-medium">People, by space used</h2>
+            <h2 className="section-title">People, by space used</h2>
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead><tr className="text-left text-muted"><th className="py-1 pr-3 font-normal">Username</th><th className="py-1 pr-3 font-normal">Status</th><th className="py-1 pr-3 text-right font-normal">Space</th><th className="py-1 pr-3 font-normal">Last sign-in</th><th className="py-1 font-normal">Two-step</th></tr></thead>
@@ -119,7 +119,7 @@ export function AdminPage() {
           </section>
 
           <section className="card flex flex-col gap-3 p-4">
-            <h2 className="font-medium">Failed sign-ins</h2>
+            <h2 className="section-title">Failed sign-ins</h2>
             <p className="text-xs text-muted">The latest, since the server last started. A name is shown only if it is a real account. Many from one address is someone guessing.</p>
             {o.failures.length === 0 ? <p className="text-sm text-muted">None.</p> : (
               <ul className="divide-y divide-line text-sm">

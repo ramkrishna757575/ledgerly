@@ -22,7 +22,7 @@ function OwnChannels({ own, onChange }: { own: { id: string; kind: string; host:
 
   return (
     <section className="card flex flex-col gap-3 p-4">
-      <h2 className="font-medium">Your own places to send messages</h2>
+      <h2 className="section-title">Your own places to send messages</h2>
       <p className="text-sm text-muted">Add a phone or chat of your own. The address or token is kept in your books and never shown again, only where it goes. Alerts from your books go here, whoever else uses this server.</p>
       {own.length > 0 && (
         <ul className="divide-y divide-line text-sm">
@@ -88,7 +88,7 @@ NOTIFY_WEBHOOK_URL=https://...`}</pre>
       {data && data.channels.length > 0 && (
         <>
           <section className="card flex flex-col gap-3 p-4">
-            <h2 className="font-medium">Sending to</h2>
+            <h2 className="section-title">Sending to</h2>
             <ul className="text-sm">
               {data.channels.map((c) => (
                 <li key={c.id}>{c.label} <span className="text-muted">({c.host})</span></li>
@@ -103,7 +103,7 @@ NOTIFY_WEBHOOK_URL=https://...`}</pre>
           </section>
 
           <section className="card flex flex-col gap-3 p-4">
-            <h2 className="font-medium">Tell me about</h2>
+            <h2 className="section-title">Tell me about</h2>
             <ul className="flex flex-col gap-2">
               {data.kinds.map((k) => (
                 <li key={k.kind}>
@@ -122,7 +122,7 @@ NOTIFY_WEBHOOK_URL=https://...`}</pre>
           </section>
 
           <section className="card flex flex-col gap-2 p-4">
-            <h2 className="font-medium">Summary</h2>
+            <h2 className="section-title">Summary</h2>
             <label className="flex flex-wrap items-center gap-2 text-sm">
               Send a short summary
               <select className="field" value={data.digest} disabled={digest.isPending} onChange={(e) => digest.mutate(e.target.value)}>
@@ -136,7 +136,7 @@ NOTIFY_WEBHOOK_URL=https://...`}</pre>
 
           {data.log.length > 0 && (
             <section className="flex flex-col gap-3">
-              <h2 className="font-medium">Recently sent</h2>
+              <h2 className="section-title">Recently sent</h2>
               <ul className="card divide-y divide-line text-sm">
                 {data.log.map((entry, i) => (
                   <li key={i} className="p-3">

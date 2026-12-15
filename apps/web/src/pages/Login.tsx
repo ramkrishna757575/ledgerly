@@ -39,7 +39,7 @@ function SignUp({ mode, onBack, needsEmail, legal }: { mode: 'invite' | 'approva
   if (verify) {
     return (
       <div className="flex flex-col gap-3">
-        <h1 className="text-xl font-semibold">Check your email</h1>
+        <h1 className="page-title">Check your email</h1>
         <p className="text-sm text-muted">We sent a link to {email}. Open it to confirm your address{waiting ? ', then wait for an administrator to approve your account' : ''}. The link works for 3 days.</p>
         <button className="button-quiet" onClick={onBack}>Back to log in</button>
       </div>
@@ -49,7 +49,7 @@ function SignUp({ mode, onBack, needsEmail, legal }: { mode: 'invite' | 'approva
   if (waiting) {
     return (
       <div className="flex flex-col gap-3">
-        <h1 className="text-xl font-semibold">Thank you</h1>
+        <h1 className="page-title">Thank you</h1>
         <p className="text-sm text-muted">Your account has been created and is waiting for an administrator to approve it. Come back and log in once they have.</p>
         <button className="button-quiet" onClick={onBack}>Back to log in</button>
       </div>
@@ -58,7 +58,7 @@ function SignUp({ mode, onBack, needsEmail, legal }: { mode: 'invite' | 'approva
 
   return (
     <form className="flex flex-col gap-4" onSubmit={(e: FormEvent) => { e.preventDefault(); create.mutate(); }}>
-      <h1 className="text-xl font-semibold">Create an account</h1>
+      <h1 className="page-title">Create an account</h1>
       <p className="text-sm text-muted">You get your own private books. No one else on this site can see them.</p>
       <label className="label">Username<input className="field" autoComplete="username" autoFocus value={username} onChange={(e) => setUsername(e.target.value)} /></label>
       {needsEmail && <label className="label">Email address<input className="field" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} /></label>}
@@ -105,7 +105,7 @@ function ForgotPassword({ onBack }: { onBack: () => void }) {
   if (send.isSuccess) {
     return (
       <div className="flex flex-col gap-3">
-        <h1 className="text-xl font-semibold">Check your email</h1>
+        <h1 className="page-title">Check your email</h1>
         <p className="text-sm text-muted">If an account uses that address, a link to choose a new password is on its way. It works for one hour and only once. If two-step sign-in is on, you will still need your code.</p>
         <button className="button-quiet" onClick={onBack}>Back to log in</button>
       </div>
@@ -113,7 +113,7 @@ function ForgotPassword({ onBack }: { onBack: () => void }) {
   }
   return (
     <form className="flex flex-col gap-4" onSubmit={(e: FormEvent) => { e.preventDefault(); send.mutate(); }}>
-      <h1 className="text-xl font-semibold">Forgot your password?</h1>
+      <h1 className="page-title">Forgot your password?</h1>
       <p className="text-sm text-muted">Enter the email address on your account and we will send you a link.</p>
       <label className="label">Email address<input className="field" type="email" autoComplete="email" autoFocus value={email} onChange={(e) => setEmail(e.target.value)} /></label>
       {send.error && <p className="text-sm text-danger">{send.error.message}</p>}
@@ -141,13 +141,13 @@ export function EmailLinkPage({ kind }: { kind: 'verify' | 'reset' }) {
       <div className="card flex w-full max-w-sm flex-col gap-4 p-6">
         {kind === 'verify' ? (
           verify.isPending || verify.isIdle ? <p className="text-sm text-muted">Confirming your address…</p>
-          : verify.isError ? <><h1 className="text-xl font-semibold">That did not work</h1><p className="text-sm text-danger">{verify.error.message}</p>{home}</>
-          : <><h1 className="text-xl font-semibold">Email confirmed</h1><p className="text-sm text-muted">{verify.data?.pending ? 'An administrator still has to approve your account. You can log in once they have.' : 'You can now log in.'}</p>{home}</>
+          : verify.isError ? <><h1 className="page-title">That did not work</h1><p className="text-sm text-danger">{verify.error.message}</p>{home}</>
+          : <><h1 className="page-title">Email confirmed</h1><p className="text-sm text-muted">{verify.data?.pending ? 'An administrator still has to approve your account. You can log in once they have.' : 'You can now log in.'}</p>{home}</>
         ) : reset.isSuccess ? (
-          <><h1 className="text-xl font-semibold">Password changed</h1><p className="text-sm text-muted">You have been signed out everywhere. Log in with your new password.</p>{home}</>
+          <><h1 className="page-title">Password changed</h1><p className="text-sm text-muted">You have been signed out everywhere. Log in with your new password.</p>{home}</>
         ) : (
           <form className="flex flex-col gap-4" onSubmit={(e: FormEvent) => { e.preventDefault(); if (password !== again) reset.reset(); else reset.mutate(); }}>
-            <h1 className="text-xl font-semibold">Choose a new password</h1>
+            <h1 className="page-title">Choose a new password</h1>
             <label className="label">New password (10 or more characters)<input className="field" type="password" autoComplete="new-password" autoFocus value={password} onChange={(e) => setPassword(e.target.value)} /></label>
             <label className="label">Again<input className="field" type="password" autoComplete="new-password" value={again} onChange={(e) => setAgain(e.target.value)} /></label>
             {password !== '' && again !== '' && password !== again && <p className="text-sm text-danger">The two passwords are not the same</p>}
@@ -192,7 +192,7 @@ export function LoginPage() {
         <div className="card flex w-full max-w-sm flex-col gap-4 p-6"><SignUp mode={signupMode} needsEmail={auth.data?.email ?? false} legal={auth.data?.legal ?? false} onBack={() => setCreating(false)} /></div>
       ) : (
       <form onSubmit={submit} className="card flex w-full max-w-sm flex-col gap-4 p-6">
-        <h1 className="text-xl font-semibold">Ledgerly</h1>
+        <h1 className="page-title">Ledgerly</h1>
         {multi && (
           <label className="label">
             Username

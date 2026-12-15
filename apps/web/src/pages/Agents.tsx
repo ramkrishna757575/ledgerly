@@ -88,7 +88,7 @@ function Pending() {
   return (
     <section className="flex flex-col gap-3">
       <header className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="font-medium">Waiting for your approval{items.length > 0 && ` (${items.length})`}</h2>
+        <h2 className="section-title">Waiting for your approval{items.length > 0 && ` (${items.length})`}</h2>
         {items.length > 1 && (
           <div className="flex gap-2">
             <button className="button" disabled={busy} onClick={() => decideAll.mutate('approve')}>
@@ -233,7 +233,7 @@ function Access({ demo }: { demo: boolean }) {
 
   return (
     <section className="flex flex-col gap-3">
-      <h2 className="font-medium">Connect an agent</h2>
+      <h2 className="section-title">Connect an agent</h2>
       <p className="max-w-2xl text-sm text-muted">
         An agent can look at your accounts, spending and transactions, and suggest categories and rules. It can never change, delete or import
         anything itself, and every request is logged below.
@@ -296,7 +296,7 @@ function Activity() {
   const rows = activity.data ?? [];
   return (
     <section className="flex flex-col gap-3">
-      <h2 className="font-medium">Recent activity</h2>
+      <h2 className="section-title">Recent activity</h2>
       {activity.isSuccess && rows.length === 0 ? (
         <p className="card p-6 text-sm text-muted">No agent has used Ledgerly yet.</p>
       ) : (

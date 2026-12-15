@@ -60,7 +60,7 @@ export function BillsPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="text-2xl font-semibold">Bills</h1>
+      <h1 className="page-title">Bills</h1>
       <p className="text-sm text-muted">
         Payments that come back on a rhythm, found from your own transactions: the same payee at about the same interval, at least three times. Hide anything that is not really a bill.
       </p>
@@ -89,14 +89,14 @@ export function BillsPage() {
 
       {coming.length > 0 && (
         <section className="flex flex-col gap-3">
-          <h2 className="font-medium">Coming up</h2>
+          <h2 className="section-title">Coming up</h2>
           {list(coming)}
         </section>
       )}
 
       {lapsed.length > 0 && (
         <section className="flex flex-col gap-3">
-          <h2 className="font-medium">Not seen lately</h2>
+          <h2 className="section-title">Not seen lately</h2>
           <p className="text-sm text-muted">These stopped arriving on schedule. If you cancelled them, good. If not, check why.</p>
           {list(lapsed)}
         </section>

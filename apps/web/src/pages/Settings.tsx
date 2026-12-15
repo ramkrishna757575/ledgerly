@@ -22,7 +22,7 @@ function AiSection({ state, restricted }: { state: SettingsState['ai']; restrict
 
   return (
     <section className="card flex flex-col gap-3 p-4">
-      <h2 className="font-medium">AI provider</h2>
+      <h2 className="section-title">AI provider</h2>
       <p className="text-sm text-muted">
         Your own key, used for the Review, Ask, category suggestions and receipt reading, each of which stays off until you turn it on.
         {state.usingServerDefault && ` Until you add one, this site's ${state.provider} (${state.model}) is used.`}
@@ -77,7 +77,7 @@ function MailSection({ state, restricted }: { state: SettingsState['mail']; rest
 
   return (
     <section className="card flex flex-col gap-3 p-4">
-      <h2 className="font-medium">Mailbox for statements</h2>
+      <h2 className="section-title">Mailbox for statements</h2>
       <p className="text-sm text-muted">
         Use a mailbox just for statements, with an app password (not your main one). Only unread mail from the senders you list is read, and only if your mail provider confirmed the sender. Never deleted, moved or sent. Details are on the Import page.
         {state.usingServerDefault && ' This site has a mailbox set up that is used until you add yours.'}
@@ -113,7 +113,7 @@ function FolderSection({ state }: { state: SettingsState['watch'] }) {
 
   return (
     <section className="card flex flex-col gap-3 p-4">
-      <h2 className="font-medium">Statement folder and locked PDFs</h2>
+      <h2 className="section-title">Statement folder and locked PDFs</h2>
       <label className="flex items-center gap-2 text-sm">
         <input type="checkbox" checked={state.own || state.enabled} disabled={save.isPending || (state.enabled && !state.own)} onChange={(e) => save.mutate({ enabled: e.target.checked })} />
         Import statements dropped in my own folder
@@ -121,7 +121,7 @@ function FolderSection({ state }: { state: SettingsState['watch'] }) {
       {state.folder && <p className="text-xs text-muted">The folder is <code>{state.folder}</code>. Statements put there are imported by the same safe rules as bulk import.</p>}
 
       <div className="flex flex-col gap-2">
-        <h3 className="text-sm font-medium">Passwords for locked PDFs</h3>
+        <h3 className="text-sm font-semibold">Passwords for locked PDFs</h3>
         <p className="text-xs text-muted">Tried in turn on every locked statement, whether it is uploaded, dropped in the folder or arrives by email. They are stored encrypted and never shown again, so give each a name you will recognise.</p>
         {state.saved.length > 0 ? (
           <ul className="card divide-y divide-line text-sm">
@@ -159,7 +159,7 @@ function EmailSection({ state }: { state: SettingsState['summary'] }) {
   const summary = useMutation({ mutationFn: (on: boolean) => api.saveSummary(on), onSuccess: () => client.invalidateQueries({ queryKey: ['settings'] }) });
   return (
     <section className="card flex flex-col gap-3 p-4">
-      <h2 className="font-medium">Email</h2>
+      <h2 className="section-title">Email</h2>
       <p className="text-sm text-muted">
         {state.email ? <>Mail goes to <span className="text-ink">{state.email}</span>.</> : 'No email address yet.'}{' '}
         {state.canSend ? 'It is used to reset a forgotten password and for the monthly summary.' : 'This server cannot send mail, so there are no reset or summary emails.'}
@@ -195,7 +195,7 @@ function Storage({ usage }: { usage: SettingsState['usage'] }) {
   const mb = (n: number) => (n / 1_048_576).toFixed(n < 10 * 1_048_576 ? 1 : 0);
   return (
     <section className="card flex flex-col gap-2 p-4">
-      <h2 className="font-medium">Storage</h2>
+      <h2 className="section-title">Storage</h2>
       <p className="text-sm text-muted">{mb(usage.used)} MB used{usage.quota ? ` of ${mb(usage.quota)} MB` : ''} by your books, statements, receipts and backups.</p>
       {usage.quota && (
         <div className="h-2 rounded-full bg-line" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.min(100, Math.round((usage.used / usage.quota) * 100))} aria-label="Storage used">

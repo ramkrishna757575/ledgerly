@@ -36,7 +36,7 @@ export function PayeeTidy() {
   if (all.length === 0 && !data.ai.configured && !done) return null;
   return (
     <section className="card flex flex-col gap-3 p-4">
-      <h2 className="font-medium">Tidy payee names</h2>
+      <h2 className="section-title">Tidy payee names</h2>
       <p className="text-sm text-muted">
         The same shop shows up as "Amazon India", "AMAZON INDIA" and "Amazon In", and long names are cut off. Joining them makes your reports, rules and category memory work on one name. Only the payee label changes: the bank's own text on each transaction stays.
       </p>

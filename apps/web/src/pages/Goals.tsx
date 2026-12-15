@@ -28,7 +28,7 @@ function GoalForm({ initial, onSave, onCancel, busy, error }: { initial?: Goal; 
 
   return (
     <form className="card flex flex-col gap-3 p-4" onSubmit={submit}>
-      <h2 className="font-medium">{initial ? 'Edit goal' : 'Add a goal'}</h2>
+      <h2 className="section-title">{initial ? 'Edit goal' : 'Add a goal'}</h2>
       <div className="flex flex-wrap items-end gap-3">
         <label className="label">Goal<input className="field" value={name} placeholder="Holiday, car, emergency fund" onChange={(e) => setName(e.target.value)} /></label>
         <label className="label">Target (₹)<input className="field w-36" inputMode="decimal" value={target} onChange={(e) => setTarget(e.target.value)} /></label>
@@ -69,7 +69,7 @@ export function GoalsPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="text-2xl font-semibold">Goals</h1>
+      <h1 className="page-title">Goals</h1>
       <p className="text-sm text-muted">Things you are saving for. Point a goal at the accounts you keep its money in, or add what you have put aside by hand. Ledgerly shows what to set aside each month and, from what you usually save, when you would get there.</p>
       {remove.error && <p className="text-sm text-danger">{remove.error.message}</p>}
       {list.isSuccess && goals.length === 0 && <p className="card p-6 text-sm text-muted">No goals yet.</p>}

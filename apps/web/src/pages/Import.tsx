@@ -184,7 +184,7 @@ function Review({ id, onClose }: { id: number; onClose: () => void }) {
     <section className="card flex flex-col">
       <header className="flex flex-wrap items-start justify-between gap-3 border-b border-line p-4">
         <div className="min-w-0">
-          <h2 className="truncate font-medium">{data.filename}</h2>
+          <h2 className="section-title truncate">{data.filename}</h2>
           <p className="text-sm text-muted">
             {data.periodStart && data.periodEnd
               ? `${fmtDate(data.periodStart)} to ${fmtDate(data.periodEnd)}`
@@ -387,7 +387,7 @@ function UploadCard({ onStaged, onBulk }: { onStaged: (batch: ImportBatch) => vo
       {demo ? (
         <>
           <div>
-            <h2 className="font-medium">Try an import</h2>
+            <h2 className="section-title">Try an import</h2>
             <p className="mt-1 text-sm text-muted">
               Uploads are off in demo mode. These made-up statements show how an import works.
             </p>
@@ -403,7 +403,7 @@ function UploadCard({ onStaged, onBulk }: { onStaged: (batch: ImportBatch) => vo
       ) : (
         <form onSubmit={submit} className="flex flex-col gap-4">
           <div>
-            <h2 className="font-medium">Upload a statement</h2>
+            <h2 className="section-title">Upload a statement</h2>
             <p className="mt-1 text-sm text-muted">
               Axis Bank savings and credit card PDFs, bank CSV downloads from most banks, and mutual fund statements. The files stay on this machine.
               Choose one to review it, or select a whole folder's worth at once to import them in bulk.
@@ -465,7 +465,7 @@ function InboxCard() {
   return (
     <section className="card flex flex-col gap-3 p-4">
       <header className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="font-medium">Statement folder</h2>
+        <h2 className="section-title">Statement folder</h2>
         {enabled && <button className="button-quiet" disabled={scan.isPending} onClick={() => scan.mutate()}>{scan.isPending ? 'Looking…' : 'Look now'}</button>}
       </header>
       {enabled ? (
@@ -517,7 +517,7 @@ function MailCard() {
   return (
     <section className="card flex flex-col gap-3 p-4">
       <header className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="font-medium">Statements from email</h2>
+        <h2 className="section-title">Statements from email</h2>
         {enabled && <button className="button-quiet" disabled={scan.isPending} onClick={() => scan.mutate()}>{scan.isPending ? 'Checking…' : 'Check now'}</button>}
       </header>
       {enabled ? (
@@ -561,7 +561,7 @@ function History({ items, onOpen }: { items: ImportSummary[]; onOpen: (id: numbe
   if (items.length === 0) return null;
   return (
     <section>
-      <h2 className="mb-3 font-medium">Imports</h2>
+      <h2 className="section-title mb-3">Imports</h2>
       <ul className="card divide-y divide-line">
         {items.map((item) => (
           <li key={item.id} className="flex items-center justify-between gap-4 p-4">
@@ -636,7 +636,7 @@ function BulkRun({ files, onReview, onClose }: { files: File[]; onReview: (id: n
   return (
     <section className="card flex flex-col gap-4 p-4">
       <header className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="font-medium">Importing {items.length} statements</h2>
+        <h2 className="section-title">Importing {items.length} statements</h2>
         <button className="button-quiet" disabled={running || importReady.isPending} onClick={onClose}>Close</button>
       </header>
 
@@ -760,7 +760,7 @@ export function ImportPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="text-2xl font-semibold">Import</h1>
+      <h1 className="page-title">Import</h1>
       <UploadCard onStaged={(batch) => setOpenId(batch.id)} onBulk={(files) => { setOpenId(null); setBulk(files); }} />
       <InboxCard />
       <MailCard />

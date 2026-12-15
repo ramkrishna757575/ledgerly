@@ -14,7 +14,7 @@ export function ForecastPage() {
   return (
     <div className="flex flex-col gap-6">
       <header className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold">Forecast</h1>
+        <h1 className="page-title">Forecast</h1>
         <label className="flex items-center gap-2 text-sm text-muted">
           Look ahead
           <select className="field" value={days} onChange={(e) => setDays(Number(e.target.value))}>
@@ -54,7 +54,7 @@ export function ForecastPage() {
           </section>
 
           <section className="flex flex-col gap-3">
-            <h2 className="font-medium">What is expected</h2>
+            <h2 className="section-title">What is expected</h2>
             {f.events.length === 0 ? (
               <p className="text-sm text-muted">No recurring bills or income found yet. They appear once a payment has repeated three times.</p>
             ) : (

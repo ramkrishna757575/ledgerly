@@ -114,7 +114,7 @@ function AddAsset({ onAdd, busy, error }: { onAdd: (input: unknown) => void; bus
 
   return (
     <form className="card flex flex-col gap-3 p-4" onSubmit={submit}>
-      <h2 className="font-medium">Add an asset</h2>
+      <h2 className="section-title">Add an asset</h2>
       <div className="flex flex-wrap items-end gap-3">
         <label className="label">
           Kind
@@ -172,7 +172,7 @@ export function AssetsPage() {
   return (
     <div className="flex flex-col gap-6">
       <header className="flex flex-wrap items-baseline justify-between gap-3">
-        <h1 className="text-2xl font-semibold">Other assets</h1>
+        <h1 className="page-title">Other assets</h1>
         {items.length > 0 && <p className="text-sm text-muted">Total <span className="font-medium text-ink">{rupees(list.data!.total)}</span></p>}
       </header>
       <p className="text-sm text-muted">

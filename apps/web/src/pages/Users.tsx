@@ -22,7 +22,7 @@ function ChangePassword() {
   }
   return (
     <form className="card flex flex-col gap-3 p-4" onSubmit={submit}>
-      <h2 className="font-medium">Change your password</h2>
+      <h2 className="section-title">Change your password</h2>
       <div className="flex flex-wrap items-end gap-3">
         <label className="label">Current<input className="field" type="password" autoComplete="current-password" value={current} onChange={(e) => setCurrent(e.target.value)} /></label>
         <label className="label">New (8 or more characters)<input className="field" type="password" autoComplete="new-password" value={next} onChange={(e) => setNext(e.target.value)} /></label>
@@ -57,7 +57,7 @@ function SignupSection() {
 
   return (
     <section className="card flex flex-col gap-3 p-4">
-      <h2 className="font-medium">Who can create an account</h2>
+      <h2 className="section-title">Who can create an account</h2>
       <label className="label max-w-xl">
         Sign-up
         <select className="field" value={data.mode} disabled={setMode.isPending} onChange={(e) => setMode.mutate(e.target.value)}>
@@ -99,7 +99,7 @@ function CloseAccount({ username }: { username: string }) {
   const close = useMutation({ mutationFn: () => api.closeAccount(password, confirm), onSuccess: () => window.location.assign('/') });
   return (
     <section className="card flex flex-col gap-3 p-4">
-      <h2 className="font-medium">Close my account</h2>
+      <h2 className="section-title">Close my account</h2>
       <p className="text-sm text-muted">This deletes all of your books, statements and receipts for good. Download a backup first from Backups and export.</p>
       {!open ? (
         <div><button className="button-quiet" onClick={() => setOpen(true)}>I want to close my account</button></div>
@@ -128,7 +128,7 @@ function Sharing() {
   const received = shares.data?.received ?? [];
   return (
     <section className="card flex flex-col gap-3 p-4">
-      <h2 className="font-medium">Share my books</h2>
+      <h2 className="section-title">Share my books</h2>
       <p className="text-sm text-muted">
         Let someone with an account here (a partner, an accountant) into your books. A <strong>viewer</strong> can look at everything and change nothing. An <strong>editor</strong> can also add and change transactions, accounts and budgets. Neither can see your settings, keys, mailbox or backups, and you can take access away at any time.
       </p>
@@ -149,7 +149,7 @@ function Sharing() {
       </form>
       {received.length > 0 && (
         <div className="flex flex-col gap-2 border-t border-line pt-3">
-          <h3 className="text-sm font-medium">Books shared with me</h3>
+          <h3 className="text-sm font-semibold">Books shared with me</h3>
           <ul className="divide-y divide-line text-sm">
             {received.map((r) => (
               <li key={r.ownerId} className="flex flex-wrap items-center justify-between gap-2 py-2">
@@ -198,7 +198,7 @@ function TwoFactor() {
 
   return (
     <section className="card flex flex-col gap-3 p-4">
-      <h2 className="font-medium">Two-step sign-in</h2>
+      <h2 className="section-title">Two-step sign-in</h2>
       <p className="text-sm text-muted">
         {on
           ? 'On. Signing in needs your password and a 6-digit code from your authenticator app, so a stolen password alone is not enough.'
@@ -271,7 +271,7 @@ function UserForm() {
   });
   return (
     <form className="card flex flex-col gap-3 p-4" onSubmit={(e) => { e.preventDefault(); create.mutate(); }}>
-      <h2 className="font-medium">Add a person</h2>
+      <h2 className="section-title">Add a person</h2>
       <div className="flex flex-wrap items-end gap-3">
         <label className="label">Username<input className="field" autoComplete="off" value={username} onChange={(e) => setUsername(e.target.value)} /></label>
         <label className="label">Password (8 or more)<input className="field" type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} /></label>

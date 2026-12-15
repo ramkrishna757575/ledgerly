@@ -154,7 +154,7 @@ export function CategoriesPage() {
     const group = rows.filter((c) => c.type === type);
     return (
       <section className="flex flex-col gap-3">
-        <h2 className="font-medium">{title}</h2>
+        <h2 className="section-title">{title}</h2>
         <ul className="card divide-y divide-line">
           {group.map((category) => (
             <Row
