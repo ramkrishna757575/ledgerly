@@ -145,6 +145,19 @@ function Review({ id, onClose }: { id: number; onClose: () => void }) {
   });
 
   const error = [patchRow, assign, commit, undo, discard].find((m) => m.isError)?.error?.message;
+
+  // A statement with no account yet is attached as soon as exactly one account has its last four
+  // digits, such as the card you have just added from here.
+  const open = batch.data?.status === 'staged' && batch.data.accountId === null ? batch.data : null;
+  const matches = open?.accountLast4
+    ? (accounts.data ?? []).filter((a) => !a.isArchived && a.numberLast4 === open.accountLast4 && a.type === (open.accountKind === 'credit_card' ? 'liability' : 'asset'))
+    : [];
+  const matchId = matches.length === 1 ? matches[0]!.id : null;
+  useEffect(() => {
+    if (open && matchId !== null && !assign.isPending && !assign.isError) assign.mutate(matchId);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open?.id, matchId]);
+
   if (batch.isError) return <p className="text-sm text-danger">{batch.error.message}</p>;
   if (!batch.data || !accounts.data) return <p className="text-sm text-muted">Loading…</p>;
 
@@ -157,6 +170,8 @@ function Review({ id, onClose }: { id: number; onClose: () => void }) {
     (a) => !a.isArchived && a.type === (data.accountKind === 'credit_card' ? 'liability' : 'asset'),
   );
   const needsConfirm = data.reconciliation === 'mismatch';
+  // No account of yours carries this statement's last four digits, so it is probably one not added yet.
+  const unknownAccount = data.accountId === null && Boolean(data.accountLast4) && !fitting.some((a) => a.numberLast4 === data.accountLast4);
   const needsCard = data.items.filter(needsCardChoice).length;
   // Banks print the card's last four digits in the payment narration.
   const cardDigits = /\b(\d{4})\b/.exec(data.items.find(needsCardChoice)?.description ?? '')?.[1];
@@ -244,7 +259,7 @@ function Review({ id, onClose }: { id: number; onClose: () => void }) {
             <span className="text-ink">{data.accountName}</span>
           )}
         </label>
-        {staged && fitting.length === 0 && (
+        {staged && (fitting.length === 0 || unknownAccount) && (
           <Link
             to="/accounts"
             search={{
