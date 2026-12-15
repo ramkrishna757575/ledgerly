@@ -20,6 +20,7 @@ export * from './demo.ts';
 export * from './errors.ts';
 export * from './export.ts';
 export * from './bank-alerts.ts';
+export * from './payslip-ai.ts';
 export * from './payslips.ts';
 export * from './coverage.ts';
 export * from './setup.ts';

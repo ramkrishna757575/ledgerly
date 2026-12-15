@@ -2,6 +2,8 @@ import {
   aiCategorize,
   aiCategorizeOn,
   aiParsersOn,
+  aiPayslipsOn,
+  setAiPayslips,
   aiPayeePicks,
   aiPayeeSuggestions,
   aliasCount,
@@ -112,6 +114,13 @@ export function registerAnalysisRoutes(app: FastifyInstance, db: Db, config: Con
     return aiPayeePicks(db, config.ai);
   });
   app.post('/api/payees/aliases', async (request) => applyPayeeAliases(db, (request.body as { pairs?: never[] })?.pairs ?? []));
+
+  // Letting a model read a payslip the fixed rules cannot. Off until you turn it on.
+  app.get('/api/ai/payslips', async () => ({ enabled: aiPayslipsOn(db), configured: config.ai !== null, destination: destination() }));
+  app.put('/api/ai/payslips', async (request, reply) => {
+    setAiPayslips(db, z.object({ on: z.boolean() }).parse(request.body).on);
+    return reply.code(204).send();
+  });
 
   // A fresh check-in written each month without pressing anything. Off until you turn it on.
   app.get('/api/ai/monthly', async () => ({ enabled: monthlyOn(db) }));

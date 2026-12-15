@@ -3,7 +3,7 @@ import { existsSync } from 'node:fs';
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { basename, join } from 'node:path';
-import { commitReadyImports, createPayslip, learnParser, deletePayslip, dryRunCommitReady, DomainError, extractPdfText, listPayslips, parsePayslipText, stageAnyStatement } from '@ledgerly/core';
+import { commitReadyImports, createPayslip, learnParser, readPayslip, deletePayslip, dryRunCommitReady, DomainError, extractPdfText, listPayslips, parsePayslipText, stageAnyStatement } from '@ledgerly/core';
 import type { Db } from '@ledgerly/db';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
@@ -115,7 +115,8 @@ export function registerStatementRoutes(app: FastifyInstance, db: Db, config: Co
         }
       }
       if (text === undefined) throw new DomainError('password_required', 'This PDF is password protected. Enter its password to read it.');
-      return parsePayslipText(text);
+      // The fixed rules first; a model only if they miss something, and only if it is turned on.
+      return await readPayslip(db, config.ai, text, parsePayslipText(text));
     } finally {
       await rm(work, { recursive: true, force: true });
     }

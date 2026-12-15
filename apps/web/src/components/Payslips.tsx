@@ -22,6 +22,9 @@ export function Payslips() {
   const [gross, setGross] = useState('');
   const [lines, setLines] = useState<Line[]>([]);
   const [shown, setShown] = useState(false);
+  const [help, setHelp] = useState<PayslipDraft['help']>('none');
+  const ai = useQuery({ queryKey: ['ai-payslips'], queryFn: api.aiPayslips });
+  const toggleAi = useMutation({ mutationFn: api.setAiPayslips, onSuccess: () => client.invalidateQueries({ queryKey: ['ai-payslips'] }) });
 
   const read = useMutation({
     mutationFn: () => api.readPayslip(file!, password || undefined),
@@ -29,6 +32,7 @@ export function Payslips() {
       setNotes(d.notes);
       setMonth(d.month ?? '');
       setEmployer(d.employer ?? '');
+      setHelp(d.help);
       setGross(rupees(d.gross));
       setLines(d.deductions.map((x) => ({ label: x.label, kind: x.kind, amount: rupees(x.amount) })));
       setShown(true);
@@ -65,9 +69,19 @@ export function Payslips() {
         </form>
       )}
 
+      {open && ai.data?.configured && (
+        <label className="flex items-start gap-2 text-xs text-muted">
+          <input className="mt-0.5" type="checkbox" checked={ai.data.enabled} disabled={toggleAi.isPending} onChange={(e) => toggleAi.mutate(e.target.checked)} />
+          <span>
+            If the usual reading misses something, let a model read the payslip. The top of the slip as text goes to {ai.data.destination?.local ? `this machine (${ai.data.destination.host})` : ai.data.destination?.host}, with account, PF and phone numbers, PAN, Aadhaar and email blanked. Your name, employer and the salary figures go, because they are what is read. It is used only if its figures add up to the net pay and are printed on the slip, and you confirm everything before it is saved.
+          </span>
+        </label>
+      )}
+
       {open && shown && (
         <form className="flex flex-col gap-3" onSubmit={(e: FormEvent) => { e.preventDefault(); save.mutate(); }}>
           {notes.length > 0 && <p className="rounded-md border border-line p-3 text-sm">Check these: {notes.join('. ')}. Fill them in below.</p>}
+          {help === 'off' && ai.data?.configured && !ai.data.enabled && <p className="text-xs text-muted">Some of this did not add up or was not found. A model can try it: tick the box above, press Cancel, and read the file again.</p>}
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="label">Month<input className="field" type="month" value={month} onChange={(e) => setMonth(e.target.value)} /></label>
             <label className="label">Employer<input className="field" value={employer} onChange={(e) => setEmployer(e.target.value)} /></label>

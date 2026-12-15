@@ -198,7 +198,7 @@ export type Invite = { id: number; role: 'admin' | 'user'; note: string | null; 
 export type ActivityRow = { id: number; at: string; actor: string; tool: string; outcome: 'ok' | 'error' | 'denied'; detail: string | null };
 
 export type BankAlert = { id: number; accountId: number | null; accountName: string | null; date: string; description: string; amount: number; last4: string; status: 'new' | 'added' | 'dismissed' };
-export type PayslipDraft = { month: string | null; employer: string | null; gross: number | null; net: number | null; deductions: { label: string; kind: 'tax' | 'pf' | 'professional_tax' | 'other'; amount: number }[]; notes: string[] };
+export type PayslipDraft = { help?: 'none' | 'used' | 'off' | 'failed'; month: string | null; employer: string | null; gross: number | null; net: number | null; deductions: { label: string; kind: 'tax' | 'pf' | 'professional_tax' | 'other'; amount: number }[]; notes: string[] };
 export type Payslip = { id: number; month: string; employer: string; gross: number; net: number; deductions: PayslipDraft['deductions'] };
 export type AdminOverview = {
   counts: { total: number; active: number; waiting: number; unconfirmed: number; disabled: number; administrators: number; twoFactor: number };
@@ -375,6 +375,8 @@ export const api = {
   payeeTidy: () => request<PayeeTidy>('/api/payees/tidy'),
   payeeTidyAi: () => request<{ suggestions: PayeeSuggestion[]; sent: number; destination: string }>('/api/payees/tidy/ai', 'POST'),
   applyPayeeAliases: (pairs: { from: string; to: string }[]) => request<{ renamed: number; rules: number }>('/api/payees/aliases', 'POST', { pairs }),
+  aiPayslips: () => request<{ enabled: boolean; configured: boolean; destination: { host: string; local: boolean } | null }>('/api/ai/payslips'),
+  setAiPayslips: (on: boolean) => request('/api/ai/payslips', 'PUT', { on }),
   aiMonthly: () => request<{ enabled: boolean }>('/api/ai/monthly'),
   setAiMonthly: (on: boolean) => request('/api/ai/monthly', 'PUT', { on }),
   aiParsers: () => request<AiParsers>('/api/ai/parsers'),
