@@ -1,5 +1,8 @@
 import { documents, importBatches, openDb, stagedTransactions, type Db } from '@ledgerly/db';
 import { beforeEach, describe, expect, it } from 'vitest';
+import { stageStatement } from './imports/batches.ts';
+import { learnParser, setAiParsers } from './imports/learn.ts';
+import { looksLikePayslip, PAYSLIP_HINT } from './payslips.ts';
 import { commitBatch, createAccount, createPayslip, deletePayslip, ensureStarterCategories, getBalances, getCashFlow, listPayslips, listTransactions, parsePayslipText, payslipTotals, seedDefaults } from './index.ts';
 
 const SLIP = `
@@ -15,6 +18,29 @@ Gross Salary      1,20,000.00     Total Deductions   19,900.00
                                   Employer PF (not deducted)  7,200.00
 Net Pay            1,00,100.00
 `;
+
+describe('a payslip given to the statement upload', () => {
+  const file = { sha256: 'slip', filename: 'slip.pdf', mimeType: 'application/pdf', size: 1, storedName: 'slip.pdf' };
+
+  it('is recognised, and pointed to Payslips instead of reported as an unknown bank', () => {
+    expect(looksLikePayslip(SLIP)).toBe(true);
+    expect(looksLikePayslip('Statement of Account\nDate Narration Debit Credit Balance')).toBe(false);
+    const db = openDb(':memory:');
+    seedDefaults(db);
+    expect(() => stageStatement(db, { text: SLIP, file })).toThrow(PAYSLIP_HINT);
+    expect(() => stageStatement(db, { text: 'something else entirely', file })).toThrow(/not supported yet/);
+  });
+
+  it('is never sent to a model to learn as a bank layout', async () => {
+    const db = openDb(':memory:');
+    seedDefaults(db);
+    setAiParsers(db, true);
+    let called = false;
+    const fetcher = (async () => { called = true; return new Response('{}'); }) as unknown as typeof fetch;
+    await expect(learnParser(db, { provider: 'openai', model: 'm', baseUrl: 'http://localhost:1/v1' }, SLIP, fetcher)).rejects.toThrow(PAYSLIP_HINT);
+    expect(called).toBe(false);
+  });
+});
 
 describe('reading a payslip', () => {
   it('finds the month, the gross, the net, and the deductions, and names what it found', () => {

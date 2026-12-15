@@ -1,6 +1,7 @@
 import type { Db } from '@ledgerly/db';
 import { complete, describeDestination, type AiConfig } from '../analysis/llm.ts';
 import { DomainError } from '../errors.ts';
+import { looksLikePayslip, PAYSLIP_HINT } from '../payslips.ts';
 import { getSetting, setSetting } from '../settings.ts';
 import { parseWithRecipe, recipeSchema, saveLearned, type Recipe } from './learned.ts';
 
@@ -104,6 +105,7 @@ export type LearnResult = { bank: string; rows: number; checked: boolean; destin
 // unless it reads the statement and its running balance agrees with the amounts.
 export async function learnParser(db: Db, ai: AiConfig, text: string, fetcher?: typeof fetch): Promise<LearnResult> {
   if (!aiParsersOn(db)) throw new DomainError('invalid', 'Turn on learning new statement formats first, after reading what is sent');
+  if (looksLikePayslip(text)) throw new DomainError('invalid', PAYSLIP_HINT);
   const destination = describeDestination(ai);
   const sample = maskSample(text);
   let feedback = '';

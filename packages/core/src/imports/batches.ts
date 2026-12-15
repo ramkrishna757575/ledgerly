@@ -16,6 +16,7 @@ import { createTransaction, setTransactionCategory } from '../transactions.ts';
 import { builtinCategory } from './categorize.ts';
 import { parseNarration } from './narration.ts';
 import { payeeAliaser } from '../payees.ts';
+import { looksLikePayslip, PAYSLIP_HINT } from '../payslips.ts';
 import { learnedAdapters, listLearned } from './learned.ts';
 import { ADAPTERS, detectAdapter } from './registry.ts';
 import { activeRules, createRule, firstMatchingRule } from './rules.ts';
@@ -131,7 +132,7 @@ export function stageStatement(
 ) {
   const adapter = detectAdapter(input.text, learnedAdapters(db));
   if (!adapter) {
-    throw new DomainError('invalid', 'This statement format is not supported yet');
+    throw new DomainError('invalid', looksLikePayslip(input.text) ? PAYSLIP_HINT : 'This statement format is not supported yet');
   }
   const parsed = adapter.parse(input.text);
   if (parsed.rows.length === 0) {

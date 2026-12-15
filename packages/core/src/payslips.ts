@@ -26,6 +26,13 @@ const first = (text: string, pattern: RegExp) => {
   return hit?.[1] ? money(hit[1]) : null;
 };
 
+// For the statement upload: a payslip handed to it is not an unsupported bank, it belongs in Payslips.
+export function looksLikePayslip(text: string) {
+  return /pay\s?slip|salary\s+slip/i.test(text) && /net\s+(pay|salary|payable)|take[- ]?home/i.test(text) && /earnings|deductions/i.test(text);
+}
+
+export const PAYSLIP_HINT = 'This looks like a payslip, not a bank statement. Read it with Payslips, lower on the Import page.';
+
 // A payslip's layout is the employer's own, so this reads the common labels and returns a draft
 // that a person confirms. Nothing is added to the books from it until they do.
 export function parsePayslipText(text: string): PayslipDraft {

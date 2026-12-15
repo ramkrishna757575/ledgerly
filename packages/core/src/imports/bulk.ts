@@ -5,6 +5,7 @@ import { DomainError } from '../errors.ts';
 import { commitInvestmentImport, getInvestmentImport, stageInvestmentStatement } from '../investments/portfolio.ts';
 import { detectInvestmentAdapter } from '../investments/registry.ts';
 import { assignAccount, commitBatch, refreshSuggestions, stageStatement, type StoredFile } from './batches.ts';
+import { looksLikePayslip, PAYSLIP_HINT } from '../payslips.ts';
 import { learnedAdapters } from './learned.ts';
 import { detectAdapter } from './registry.ts';
 
@@ -15,7 +16,7 @@ export type Staged = { kind: 'bank'; id: number } | { kind: 'investment'; id: nu
 export function stageAnyStatement(db: Db, input: { text: string; file: StoredFile }): Staged {
   if (detectAdapter(input.text, learnedAdapters(db))) return { kind: 'bank', id: stageStatement(db, { ...input, createAccount: true }).id };
   if (detectInvestmentAdapter(input.text)) return { kind: 'investment', id: stageInvestmentStatement(db, input).id };
-  throw new DomainError('invalid', 'This statement format is not supported yet');
+  throw new DomainError('invalid', looksLikePayslip(input.text) ? PAYSLIP_HINT : 'This statement format is not supported yet');
 }
 
 export type CommitReadyResult = {
