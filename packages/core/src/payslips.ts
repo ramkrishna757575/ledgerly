@@ -1,9 +1,9 @@
 import { accounts, payslips, transactions, type Db } from '@ledgerly/db';
-import { and, desc, eq } from 'drizzle-orm';
+import { and, desc, eq, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { createAccount } from './accounts.ts';
 import { DomainError } from './errors.ts';
-import { createTransaction } from './transactions.ts';
+import { createTransaction, getTransaction, updateTransaction } from './transactions.ts';
 
 export const DEDUCTION_KINDS = ['tax', 'pf', 'professional_tax', 'other'] as const;
 export type DeductionKind = (typeof DEDUCTION_KINDS)[number];
@@ -106,6 +106,25 @@ function named(db: Db, name: string, type: 'income' | 'expense' | 'asset') {
   return createAccount(db, type === 'asset' ? { name, type, subtype: 'investment' } : { name, type }).id;
 }
 
+// The month's bank statement may already be imported, with the salary credit in it as a plain credit.
+// Then that credit becomes the split entry, and a second one is not added. Only a single clear match
+// counts: an import's credit of exactly the net pay, in that bank account, from the month the pay is for
+// up to ten days after it.
+function importedCredit(db: Db, accountId: number, month: string, net: number, employer: string) {
+  const lastDay = new Date(Date.UTC(Number(month.slice(0, 4)), Number(month.slice(5, 7)), 0)).getUTCDate();
+  const to = new Date(Date.UTC(Number(month.slice(0, 4)), Number(month.slice(5, 7)) - 1, lastDay + 10)).toISOString().slice(0, 10);
+  const rows = db.all<{ id: number; payee: string | null; sides: number; counter: string }>(sql`
+    SELECT t.id AS id, t.payee AS payee,
+           (SELECT COUNT(*) FROM postings x WHERE x.transaction_id = t.id) AS sides,
+           (SELECT a.type FROM postings y JOIN accounts a ON a.id = y.account_id WHERE y.transaction_id = t.id AND y.account_id <> ${accountId} LIMIT 1) AS counter
+    FROM transactions t JOIN postings p ON p.transaction_id = t.id
+    WHERE p.account_id = ${accountId} AND p.amount = ${net} AND t.source LIKE 'import:%'
+      AND t.date >= ${month + '-01'} AND t.date <= ${to}`);
+  const plain = rows.filter((r) => r.sides === 2 && r.counter === 'income');
+  const named = plain.filter((r) => r.payee && employer.toLowerCase().includes(r.payee.toLowerCase().split(/\s+/)[0]!));
+  return named.length === 1 ? named[0]! : plain.length === 1 ? plain[0]! : null;
+}
+
 // Records the full salary with its deductions split out, as what reaches the bank. The bank
 // statement that later shows the credit takes this over, so the salary is not counted twice.
 export function createPayslip(db: Db, raw: z.input<typeof inputSchema>) {
@@ -126,23 +145,38 @@ export function createPayslip(db: Db, raw: z.input<typeof inputSchema>) {
     const target = (kind: DeductionKind) =>
       kind === 'pf' ? named(store, 'Provident Fund', 'asset') : kind === 'other' ? named(store, 'Salary deductions', 'expense') : named(store, 'Taxes', 'expense');
 
-    const created = createTransaction(store, {
-      date,
-      description: `Salary ${input.month}`,
-      payee: input.employer,
-      notes: `Payslip: gross ${input.gross / 100}, deductions ${taken / 100}, net ${net / 100}`,
-      source: `payslip:${input.month}`,
-      postings: [
-        { accountId: input.accountId, amount: net },
-        { accountId: named(store, 'Salary', 'income'), amount: -input.gross },
-        ...input.deductions.map((d) => ({ accountId: target(d.kind), amount: d.amount })),
-      ],
-    });
-    return store
+    const entries = [
+      { accountId: input.accountId, amount: net },
+      { accountId: named(store, 'Salary', 'income'), amount: -input.gross },
+      ...input.deductions.map((d) => ({ accountId: target(d.kind), amount: d.amount })),
+    ];
+    const summary = `Payslip: gross ${input.gross / 100}, deductions ${taken / 100}, net ${net / 100}`;
+    const credit = input.paidOn ? null : importedCredit(store, input.accountId, input.month, net, input.employer);
+    let created: { id: number };
+    let adopted = false;
+    if (credit) {
+      // Keeps the bank's own date, narration and link to its statement; only what the money is made of changes.
+      const old = getTransaction(store, credit.id);
+      created = updateTransaction(store, credit.id, {
+        date: old.date,
+        description: `Salary ${input.month}`,
+        payee: input.employer,
+        notes: [old.notes, summary].filter(Boolean).join('\n'),
+        source: old.source,
+        tags: old.tags?.map((t: string | { name: string }) => (typeof t === 'string' ? t : t.name)),
+        postings: entries,
+      });
+      adopted = true;
+    } else {
+      created = createTransaction(store, { date, description: `Salary ${input.month}`, payee: input.employer, notes: summary, source: `payslip:${input.month}`, postings: entries });
+    }
+    const row = store
       .insert(payslips)
       .values({ month: input.month, employer: input.employer, accountId: input.accountId, gross: input.gross, net, deductions: input.deductions, transactionId: created.id })
       .returning()
       .get();
+    // `adopted`: the salary was already in the books from the bank statement, so this changed it and added nothing.
+    return { ...row, adopted };
   });
 }
 
@@ -154,7 +188,22 @@ export function deletePayslip(db: Db, id: number) {
   const row = db.select().from(payslips).where(eq(payslips.id, id)).get();
   if (!row) throw new DomainError('not_found', 'No such payslip');
   db.transaction((tx) => {
-    if (row.transactionId) tx.delete(transactions).where(eq(transactions.id, row.transactionId)).run();
+    if (row.transactionId) {
+      const store = tx as unknown as Db;
+      const entry = store.select().from(transactions).where(eq(transactions.id, row.transactionId)).get();
+      if (entry && !entry.source.startsWith('payslip:')) {
+        // The bank's own credit: put it back as one, not deleted with the payslip.
+        const old = getTransaction(store, entry.id);
+        updateTransaction(store, entry.id, {
+          date: old.date,
+          description: row.employer,
+          payee: row.employer,
+          notes: old.notes?.split('\nPayslip:')[0],
+          source: old.source,
+          postings: [{ accountId: row.accountId!, amount: row.net }, { accountId: named(store, 'Other Income', 'income'), amount: -row.net }],
+        });
+      } else if (entry) store.delete(transactions).where(eq(transactions.id, entry.id)).run();
+    }
     tx.delete(payslips).where(eq(payslips.id, id)).run();
   });
 }

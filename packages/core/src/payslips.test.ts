@@ -1,9 +1,10 @@
-import { documents, importBatches, openDb, stagedTransactions, type Db } from '@ledgerly/db';
+import { accounts, documents, importBatches, openDb, stagedTransactions, type Db } from '@ledgerly/db';
+import { eq } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { stageStatement } from './imports/batches.ts';
 import { learnParser, setAiParsers } from './imports/learn.ts';
 import { looksLikePayslip, PAYSLIP_HINT } from './payslips.ts';
-import { commitBatch, createAccount, createPayslip, deletePayslip, ensureStarterCategories, getBalances, getCashFlow, listPayslips, listTransactions, parsePayslipText, payslipTotals, seedDefaults } from './index.ts';
+import { commitBatch, createAccount, createPayslip, createTransaction, deletePayslip, ensureStarterCategories, getBalances, getCashFlow, listPayslips, listTransactions, parsePayslipText, payslipTotals, seedDefaults } from './index.ts';
 
 const SLIP = `
 ACME TECHNOLOGIES PVT LTD
@@ -109,6 +110,66 @@ beforeEach(() => {
   bank = createAccount(db, { name: 'Axis Savings', type: 'asset', subtype: 'bank' }).id;
 });
 const slip = (over = {}) => ({ month: '2026-10', employer: 'Acme', accountId: bank, gross: 12_000_000, deductions: [{ label: 'Provident fund', kind: 'pf' as const, amount: 720_000 }, { label: 'Income tax', kind: 'tax' as const, amount: 1_250_000 }, { label: 'Professional tax', kind: 'professional_tax' as const, amount: 20_000 }], ...over });
+
+describe('a payslip added after the bank statement is already imported', () => {
+  const NET = 12_000_000 - 1_990_000;
+  // What an import makes of a salary credit: a plain credit to Other Income, linked to its statement.
+  function importedCredit(over: { date?: string; amount?: number; payee?: string } = {}) {
+    const income = db.select().from(accounts).where(eq(accounts.name, 'Other Income')).get()!.id;
+    return createTransaction(db, { date: over.date ?? '2026-10-24', description: over.payee ?? 'Acme', payee: over.payee ?? 'Acme', notes: 'NEFT-ACME-SALARY', source: 'import:7', postings: [{ accountId: bank, amount: over.amount ?? NET }, { accountId: income, amount: -(over.amount ?? NET) }] });
+  }
+
+  it('turns the bank credit into the split entry, so the salary is counted once', () => {
+    const credit = importedCredit();
+    const made = createPayslip(db, slip());
+    expect(made.adopted).toBe(true);
+    expect(made.transactionId).toBe(credit.id);
+    const all = listTransactions(db, {}).items;
+    expect(all).toHaveLength(1);
+    expect(all[0]).toMatchObject({ date: '2026-10-24', description: 'Salary 2026-10', source: 'import:7' });
+    expect(all[0]!.notes).toContain('NEFT-ACME-SALARY'); // the bank's wording is kept
+    expect(all[0]!.postings).toHaveLength(5);
+    expect(getBalances(db).find((b) => b.id === bank)!.balance).toBe(NET); // not twice
+    expect(getCashFlow(db, { from: '2026-10-01', to: '2026-10-31' }).income).toBe(12_000_000);
+  });
+
+  it('puts the credit back as it was when the payslip is removed, and never deletes the bank\'s entry', () => {
+    const credit = importedCredit();
+    const made = createPayslip(db, slip());
+    deletePayslip(db, made.id);
+    const entry = listTransactions(db, {}).items.find((t) => t.id === credit.id)!;
+    expect(entry.postings).toHaveLength(2);
+    expect(entry.source).toBe('import:7');
+    expect(getBalances(db).find((b) => b.id === bank)!.balance).toBe(NET);
+  });
+
+  it('adds a new entry when nothing clearly matches: another amount, too early or late, or two candidates', () => {
+    importedCredit({ amount: NET + 100 }); // not the net pay
+    importedCredit({ date: '2026-09-20' }); // before the month
+    importedCredit({ date: '2026-11-20' }); // well after
+    expect(createPayslip(db, slip()).adopted).toBe(false);
+
+    const two = openDb(':memory:');
+    seedDefaults(two);
+    ensureStarterCategories(two);
+    const b = createAccount(two, { name: 'Axis', type: 'asset', subtype: 'bank' }).id;
+    const inc = createAccount(two, { name: 'Misc', type: 'income' }).id;
+    for (const payee of ['Somebody', 'Other']) createTransaction(two, { date: '2026-10-24', description: payee, payee, source: 'import:1', postings: [{ accountId: b, amount: NET }, { accountId: inc, amount: -NET }] });
+    expect(createPayslip(two, slip({ accountId: b })).adopted).toBe(false);
+  });
+
+  it('prefers the credit from the employer when two have the same amount', () => {
+    importedCredit({ payee: 'Somebody Else' });
+    const mine = importedCredit({ payee: 'Acme Technologies' });
+    expect(createPayslip(db, slip()).transactionId).toBe(mine.id);
+  });
+
+  it('still adds an entry when no statement has the credit yet, to be taken over later', () => {
+    const made = createPayslip(db, slip());
+    expect(made.adopted).toBe(false);
+    expect(listTransactions(db, {}).items[0]!.source).toBe('payslip:2026-10');
+  });
+});
 
 describe('recording a payslip', () => {
   it('books the full salary and splits out the deductions, so only the net reaches the bank', () => {

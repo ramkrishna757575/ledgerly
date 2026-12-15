@@ -435,7 +435,7 @@ export const api = {
     return request<PayslipDraft>('/api/payslips/read', 'POST', form);
   },
   payslips: () => request<Payslip[]>('/api/payslips'),
-  savePayslip: (input: { month: string; employer: string; accountId: number; gross: number; deductions: PayslipDraft['deductions'] }) => request('/api/payslips', 'POST', input),
+  savePayslip: (input: { month: string; employer: string; accountId: number; gross: number; deductions: PayslipDraft['deductions'] }) => request<{ adopted: boolean }>('/api/payslips', 'POST', input),
   deletePayslip: (id: number) => request(`/api/payslips/${id}`, 'DELETE'),
   bankAlerts: () => request<{ auto: boolean; items: BankAlert[] }>('/api/bank-alerts'),
   addBankAlert: (id: number, accountId?: number) => request(`/api/bank-alerts/${id}/add`, 'POST', accountId ? { accountId } : {}),

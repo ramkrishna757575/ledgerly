@@ -22,6 +22,7 @@ export function Payslips() {
   const [gross, setGross] = useState('');
   const [lines, setLines] = useState<Line[]>([]);
   const [shown, setShown] = useState(false);
+  const [saved, setSaved] = useState('');
   const [help, setHelp] = useState<PayslipDraft['help']>('none');
   const ai = useQuery({ queryKey: ['ai-payslips'], queryFn: api.aiPayslips });
   const toggleAi = useMutation({ mutationFn: api.setAiPayslips, onSuccess: () => client.invalidateQueries({ queryKey: ['ai-payslips'] }) });
@@ -40,7 +41,10 @@ export function Payslips() {
   });
   const save = useMutation({
     mutationFn: () => api.savePayslip({ month, employer, accountId, gross: parseAmount(gross), deductions: lines.filter((l) => l.amount).map((l) => ({ label: l.label || KINDS[l.kind], kind: l.kind, amount: parseAmount(l.amount) })) }),
-    onSuccess: () => { setOpen(false); setShown(false); setFile(null); setLines([]); client.invalidateQueries(); },
+    onSuccess: (r) => {
+      setSaved(r.adopted ? 'Your bank statement already had this salary credit, so it was turned into the split entry. Nothing was added twice.' : 'Added. If the bank statement with this credit comes later, it takes the entry over.');
+      setOpen(false); setShown(false); setFile(null); setLines([]); client.invalidateQueries();
+    },
   });
   const remove = useMutation({ mutationFn: api.deletePayslip, onSuccess: () => client.invalidateQueries() });
 
@@ -56,8 +60,9 @@ export function Payslips() {
           <h2 className="font-medium">Payslips</h2>
           <p className="mt-1 text-sm text-muted">Record your salary with its deductions split out, so your income is the full pay and tax and provident fund show up. The bank statement that shows the credit later takes the entry over, so the salary is not counted twice. The PDF is read for its numbers and not kept.</p>
         </div>
-        {!open && <button className="button-quiet" onClick={() => setOpen(true)}>Add a payslip</button>}
+        {!open && <button className="button-quiet" onClick={() => { setSaved(''); setOpen(true); }}>Add a payslip</button>}
       </header>
+      {saved && !open && <p className="text-sm" role="status">{saved}</p>}
 
       {open && !shown && (
         <form className="flex flex-wrap items-end gap-3" onSubmit={(e: FormEvent) => { e.preventDefault(); read.mutate(); }}>
