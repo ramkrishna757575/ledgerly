@@ -101,21 +101,44 @@ export const clearMail = (db: Db) => setSetting(db, MAIL, '');
 // ---- Statement folder and the passwords for locked PDFs ---------------------------
 
 type StoredWatch = { enabled: boolean; passwords?: string };
+// A saved password, with a name to tell it apart since it is never shown again. Older ones are bare strings.
+type Entry = string | { password: string; label?: string };
+const MAX_PASSWORDS = 10;
 
-export function readWatch(db: Db) {
+function readEntries(db: Db) {
   const s = json<StoredWatch>(db, WATCH);
-  let passwords: string[] = [];
+  let found: Entry[] = [];
   try {
-    passwords = JSON.parse(decryptSecret(s?.passwords) ?? '[]') as string[];
+    found = JSON.parse(decryptSecret(s?.passwords) ?? '[]') as Entry[];
   } catch {
-    passwords = [];
+    found = [];
   }
-  return { enabled: s?.enabled ?? false, passwords };
+  const entries = found.map((e) => (typeof e === 'string' ? { password: e, label: undefined } : { password: e.password, label: e.label }));
+  return { enabled: s?.enabled ?? false, entries: entries.filter((e) => e.password) };
 }
 
-export function saveWatch(db: Db, input: { enabled?: boolean; passwords?: string[] }) {
-  const current = readWatch(db);
-  const passwords = (input.passwords ?? current.passwords).map((p) => p.trim()).filter(Boolean);
-  if (passwords.length > 10) throw new DomainError('invalid', 'Ten passwords is the most');
-  setSetting(db, WATCH, JSON.stringify({ enabled: input.enabled ?? current.enabled, passwords: encryptSecret(JSON.stringify(passwords)) } satisfies StoredWatch));
+export function readWatch(db: Db) {
+  const { enabled, entries } = readEntries(db);
+  return {
+    enabled,
+    passwords: entries.map((e) => e.password),
+    // What the page may see: a name and a length, never the password.
+    saved: entries.map((e) => ({ label: e.label ?? null, length: e.password.length })),
+  };
+}
+
+export function saveWatch(db: Db, input: { enabled?: boolean; passwords?: string[]; add?: { password: string; label?: string }; remove?: number }) {
+  const current = readEntries(db);
+  let entries = input.passwords ? input.passwords.map((p) => ({ password: p.trim(), label: undefined as string | undefined })).filter((e) => e.password) : current.entries;
+  if (input.add) {
+    const password = input.add.password.trim();
+    const label = input.add.label?.trim().slice(0, 40) || undefined;
+    const same = entries.find((e) => e.password === password);
+    if (password && same) same.label = label ?? same.label;
+    else if (password) entries = [...entries, { password, label }];
+  }
+  if (input.remove !== undefined) entries = entries.filter((_, i) => i !== input.remove);
+  if (entries.length > MAX_PASSWORDS) throw new DomainError('invalid', 'Ten passwords is the most');
+  const stored = entries.map((e) => (e.label ? { password: e.password, label: e.label } : e.password));
+  setSetting(db, WATCH, JSON.stringify({ enabled: input.enabled ?? current.enabled, passwords: encryptSecret(JSON.stringify(stored)) } satisfies StoredWatch));
 }

@@ -177,7 +177,7 @@ export type SettingsState = {
   usage: { used: number; quota: number | null };
   ai: { own: { provider: string; model: string; baseUrl: string | null; region: string | null; hasKey: boolean } | null; usingServerDefault: boolean; destination: { host: string; local: boolean } | null; model: string | null; provider: string | null };
   mail: { own: { host: string; port: number; secure: boolean; user: string; folder: string; senders: string[]; requireAuth: boolean; hasPassword: boolean } | null; usingServerDefault: boolean };
-  watch: { enabled: boolean; own: boolean; folder: string | null; passwords: number };
+  watch: { enabled: boolean; own: boolean; folder: string | null; passwords: number; saved: { label: string | null; length: number }[] };
   summary: { enabled: boolean; email: string | null; canSend: boolean };
 };
 export type BackupOutcome = { at: string; ok: boolean; name: string; detail: string };
@@ -459,7 +459,7 @@ export const api = {
   saveMailSettings: (input: unknown) => request('/api/settings/mail', 'PUT', input),
   clearMailSettings: () => request('/api/settings/mail', 'DELETE'),
   testMail: () => request<{ ok: boolean; error?: string }>('/api/settings/mail/test', 'POST'),
-  saveWatchSettings: (input: { enabled?: boolean; passwords?: string[] }) => request('/api/settings/watch', 'PUT', input),
+  saveWatchSettings: (input: { enabled?: boolean; passwords?: string[]; add?: { password: string; label?: string }; remove?: number }) => request('/api/settings/watch', 'PUT', input),
   backups: () => request<{ enabled: boolean; keep: number; items: BackupInfo[] }>('/api/backups'),
   backupStatus: () => request<BackupStatus>('/api/backups/status'),
   verifyBackup: () => request<BackupOutcome>('/api/backups/verify', 'POST'),

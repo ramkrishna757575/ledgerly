@@ -25,7 +25,7 @@ export function registerSettingsRoutes(app: FastifyInstance, db: Db, config: Con
       ai: { own: describeAi(db), usingServerDefault: !describeAi(db) && config.ai !== null, destination: config.ai ? describeDestination(config.ai) : null, model: config.ai?.model ?? null, provider: config.ai?.provider ?? null },
       mail: { own: describeMail(db), usingServerDefault: !describeMail(db) && config.mail !== undefined },
       summary: { enabled: monthlySummaryEnabled(db), email: tenantStore.getStore()?.emailOf?.() ?? null, canSend: canSendMail(config) },
-      watch: { enabled: Boolean(config.watchDir), own: watch.enabled, folder: config.watchDir ?? null, passwords: watch.passwords.length },
+      watch: { enabled: Boolean(config.watchDir), own: watch.enabled, folder: config.watchDir ?? null, passwords: watch.passwords.length, saved: watch.saved },
     };
   });
 
@@ -75,7 +75,18 @@ export function registerSettingsRoutes(app: FastifyInstance, db: Db, config: Con
 
   app.put('/api/settings/watch', async (request, reply) => {
     notDemo();
-    saveWatch(db, z.object({ enabled: z.boolean().optional(), passwords: z.array(z.string().max(200)).max(10).optional() }).parse(request.body));
+    saveWatch(
+      db,
+      z
+        .object({
+          enabled: z.boolean().optional(),
+          passwords: z.array(z.string().max(200)).max(10).optional(),
+          // One at a time, so adding or removing one does not mean typing the rest again.
+          add: z.object({ password: z.string().max(200), label: z.string().max(40).optional() }).optional(),
+          remove: z.number().int().min(0).max(9).optional(),
+        })
+        .parse(request.body),
+    );
     changed();
     return reply.code(204).send();
   });

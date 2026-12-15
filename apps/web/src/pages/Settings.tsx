@@ -106,9 +106,10 @@ function MailSection({ state, restricted }: { state: SettingsState['mail']; rest
 
 function FolderSection({ state }: { state: SettingsState['watch'] }) {
   const client = useQueryClient();
-  const [passwords, setPasswords] = useState('');
+  const [password, setPassword] = useState('');
+  const [label, setLabel] = useState('');
   const refresh = () => client.invalidateQueries();
-  const save = useMutation({ mutationFn: (input: { enabled?: boolean; passwords?: string[] }) => api.saveWatchSettings(input), onSuccess: refresh });
+  const save = useMutation({ mutationFn: (input: Parameters<typeof api.saveWatchSettings>[0]) => api.saveWatchSettings(input), onSuccess: refresh });
 
   return (
     <section className="card flex flex-col gap-3 p-4">
@@ -118,13 +119,29 @@ function FolderSection({ state }: { state: SettingsState['watch'] }) {
         Import statements dropped in my own folder
       </label>
       {state.folder && <p className="text-xs text-muted">The folder is <code>{state.folder}</code>. Statements put there are imported by the same safe rules as bulk import.</p>}
-      <form className="flex flex-col gap-2" onSubmit={(e: FormEvent) => { e.preventDefault(); save.mutate({ passwords: passwords.split('\n') }); setPasswords(''); }}>
-        <label className="label">
-          Passwords for your locked PDFs, one per line ({state.passwords} saved, never shown again)
-          <textarea className="field min-h-20" autoComplete="off" value={passwords} placeholder="Replaces the saved ones" onChange={(e) => setPasswords(e.target.value)} />
-        </label>
-        <div><button className="button" disabled={save.isPending}>Save passwords</button></div>
-      </form>
+
+      <div className="flex flex-col gap-2">
+        <h3 className="text-sm font-medium">Passwords for locked PDFs</h3>
+        <p className="text-xs text-muted">Tried in turn on every locked statement, whether it is uploaded, dropped in the folder or arrives by email. They are stored encrypted and never shown again, so give each a name you will recognise.</p>
+        {state.saved.length > 0 ? (
+          <ul className="card divide-y divide-line text-sm">
+            {state.saved.map((p, i) => (
+              <li key={i} className="flex items-center justify-between gap-3 px-3 py-2">
+                <span>{p.label ?? `Password ${i + 1}`} <span className="text-xs text-muted">· {p.length} characters</span></span>
+                <button className="button-quiet" disabled={save.isPending} onClick={() => save.mutate({ remove: i })}>Remove</button>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="text-sm text-muted">None saved yet.</p>
+        )}
+        <form className="flex flex-wrap items-end gap-2" onSubmit={(e: FormEvent) => { e.preventDefault(); save.mutate({ add: { password, label: label || undefined } }, { onSuccess: () => { setPassword(''); setLabel(''); } }); }}>
+          <label className="label">New password<input className="field w-56" type="password" autoComplete="off" value={password} onChange={(e) => setPassword(e.target.value)} /></label>
+          <label className="label">Name (optional)<input className="field w-44" maxLength={40} placeholder="Scapia card" value={label} onChange={(e) => setLabel(e.target.value)} /></label>
+          <button className="button" disabled={save.isPending || !password.trim() || state.saved.length >= 10}>Add</button>
+        </form>
+        {state.saved.length >= 10 && <p className="text-xs text-muted">Ten is the most. Remove one to add another.</p>}
+      </div>
       {save.error && <Result ok={false} text={save.error.message} />}
     </section>
   );
