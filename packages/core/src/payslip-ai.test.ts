@@ -18,7 +18,7 @@ Retirement Fund             5,000.00
 Amount Paid to Bank       105,000.00
 `;
 
-const GOOD = { month: '2026-11', employer: 'Zenith Systems Private Limited', gross: 120000, net: 105000, deductions: [{ label: 'Income Tax Withheld', kind: 'tax', amount: 10000 }, { label: 'Retirement Fund', kind: 'pf', amount: 5000 }] };
+const GOOD = { month: '2026-11', employer: 'ZENITH SYSTEMS PRIVATE LIMITED', gross: 120000, net: 105000, deductions: [{ label: 'Income Tax Withheld', kind: 'tax', amount: 10000 }, { label: 'Retirement Fund', kind: 'pf', amount: 5000 }] };
 
 function script(...replies: unknown[]) {
   let i = 0;

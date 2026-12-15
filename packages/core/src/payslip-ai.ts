@@ -1,7 +1,7 @@
 import type { Db } from '@ledgerly/db';
 import { z } from 'zod';
 import { complete, describeDestination, type AiConfig } from './analysis/llm.ts';
-import { DEDUCTION_KINDS, type PayslipDraft } from './payslips.ts';
+import { DEDUCTION_KINDS, tidyName, type PayslipDraft } from './payslips.ts';
 import { DomainError } from './errors.ts';
 import { getSetting, setSetting } from './settings.ts';
 
@@ -109,7 +109,7 @@ async function ask(ai: AiConfig, text: string, fetcher?: typeof fetch): Promise<
     if (!problem) {
       return {
         month: parsed.month,
-        employer: parsed.employer,
+        employer: parsed.employer ? tidyName(parsed.employer.trim()) : null,
         gross: paise(parsed.gross),
         net: parsed.net === null ? paise(parsed.gross) - parsed.deductions.reduce((s, d) => s + paise(d.amount), 0) : paise(parsed.net),
         deductions: parsed.deductions.map((d) => ({ label: d.label, kind: d.kind, amount: paise(d.amount) })),

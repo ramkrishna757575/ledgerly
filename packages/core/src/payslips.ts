@@ -43,9 +43,12 @@ function employerOf(text: string): string | null {
   const labelled = /(?:employer|company|organi[sz]ation)(?:\s+name)?\s*[:\-]\s*([^\n]{3,80})/i.exec(text)?.[1];
   const head = text.split('\n').slice(0, 12).map((l) => l.trim()).find((l) => l && COMPANY.test(l) && !/pay\s?slip|salary\s+slip/i.test(l) && l.length <= 80);
   const found = (labelled ?? head)?.replace(/\s{2,}.*$/, '').trim();
-  if (!found) return null;
-  // A name printed in capitals reads better as words.
-  return found === found.toUpperCase() ? found.toLowerCase().replace(/\b([a-z])([a-z]*)/g, (_m, a: string, b: string) => (KEEP_UPPER.has((a + b).toUpperCase()) ? (a + b).toUpperCase() : a.toUpperCase() + b)) : found;
+  return found ? tidyName(found) : null;
+}
+
+// A name printed in capitals reads better as words.
+export function tidyName(name: string) {
+  return name === name.toUpperCase() ? name.toLowerCase().replace(/\b([a-z])([a-z]*)/g, (_m, a: string, b: string) => (KEEP_UPPER.has((a + b).toUpperCase()) ? (a + b).toUpperCase() : a.toUpperCase() + b)) : name;
 }
 
 // A payslip's layout is the employer's own, so this reads the common labels and returns a draft
