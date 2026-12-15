@@ -425,6 +425,9 @@ function UploadCard({ onStaged, onBulk }: { onStaged: (batch: ImportBatch) => vo
         </form>
       )}
       {error && <p className="text-sm text-danger">{error}</p>}
+      {file && /\.pdf$/i.test(file.name) && /not supported/i.test(upload.error?.message ?? '') && (
+        <LearnFormat file={file} password={password} onLearned={() => upload.mutate(file)} />
+      )}
     </section>
   );
 }
